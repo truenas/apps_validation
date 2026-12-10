@@ -104,8 +104,9 @@ def get_apps_to_publish(catalog_path: str) -> dict:
 def ignore_dev_files(dev_app_path: str) -> Callable[[str, list[str]], list[str]]:
     """
     Skip what only the dev directory needs when copying the app to the trains: its lib/ directory, which
-    copy_app_libraries publishes under templates/library/<train>/<app>/v<version> instead, and the test values CI
-    renders the app with. No TrueNAS release reads the test values.
+    copy_app_libraries publishes under templates/library/<train>/<app>/v<version> instead (and also under
+    templates/lib when it has an app.py), and the test values CI renders the app with. No TrueNAS release reads
+    the test values.
     """
     dev_paths = {os.path.join(dev_app_path, APP_LIBRARY_SOURCE_DIR), get_test_values_dir_path(dev_app_path)}
 
