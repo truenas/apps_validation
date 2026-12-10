@@ -65,6 +65,54 @@ def test_copy_app_libraries_to_destination(catalog, tmp_path):
     assert not (app / 'templates/library').exists()
 
 
+def native_files(app: pathlib.Path) -> set[str]:
+    native_path = app / 'templates/lib'
+    return {p.relative_to(native_path).as_posix() for p in native_path.rglob('*') if p.is_file()}
+
+
+def test_copy_app_libraries_native_app_published_twice(catalog, tmp_path):
+    app = make_app(catalog)
+    write_file(app / 'lib/app.py')
+    write_file(app / 'lib/scripts/init.sh')
+    write_file(app / 'lib/__pycache__/app.cpython-311.pyc')
+    destination = tmp_path / 'published'
+
+    copy_app_libraries(str(catalog), str(app), str(destination))
+
+    assert library_files(destination) == {
+        'base_v2_0_0/render.py', 'stable/test_app/v1_0_1/app.py', 'stable/test_app/v1_0_1/scripts/init.sh',
+    }
+    assert native_files(destination) == {'app.py', 'scripts/init.sh'}
+
+
+def test_copy_app_libraries_no_native_copy_without_app_py(catalog):
+    app = make_app(catalog)
+    write_file(app / 'lib/config.py')
+
+    copy_app_libraries(str(catalog), str(app))
+
+    assert not (app / 'templates/lib').exists()
+
+
+def test_copy_app_libraries_replaces_old_native_copy(catalog):
+    app = make_app(catalog)
+    write_file(app / 'lib/app.py')
+    write_file(app / 'templates/lib/stale.py')
+
+    copy_app_libraries(str(catalog), str(app))
+
+    assert native_files(app) == {'app.py'}
+
+
+def test_copy_app_libraries_drops_native_copy_when_app_py_goes(catalog):
+    app = make_app(catalog)
+    write_file(app / 'templates/lib/app.py')
+
+    copy_app_libraries(str(catalog), str(app))
+
+    assert not (app / 'templates/lib').exists()
+
+
 def test_copy_app_libraries_missing_library_version(catalog):
     app = make_app(catalog, lib_version='9.9.9')
     write_file(app / 'templates/library/base_v9_9_9/render.py')

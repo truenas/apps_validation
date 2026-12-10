@@ -100,7 +100,8 @@ def get_apps_to_publish(catalog_path: str) -> dict:
 def ignore_app_library_source(dev_app_path: str) -> Callable[[str, list[str]], list[str]]:
     """
     Skip the app's lib/ directory when copying the app to the trains.
-    copy_app_libraries publishes its contents under templates/library/<train>/<app>/v<version> instead.
+    copy_app_libraries publishes its contents under templates/library/<train>/<app>/v<version> instead,
+    and also under templates/lib when it has an app.py.
     """
     def ignore(directory: str, names: list[str]) -> list[str]:
         return [APP_LIBRARY_SOURCE_DIR] if directory == dev_app_path and APP_LIBRARY_SOURCE_DIR in names else []

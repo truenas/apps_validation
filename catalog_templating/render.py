@@ -14,13 +14,13 @@ from jinja2 import Environment, FileSystemLoader
 from apps_exceptions import ValidationError
 from catalog_reader.app_utils import get_app_basic_details
 from catalog_reader.names import (
+    NATIVE_APP_LIBRARY_DIR,
+    NATIVE_RENDER_FILE,
     get_app_library_dir_name_from_version,
     get_base_library_dir_name_from_version,
 )
 
 
-# An app library with this file renders natively, through its render(lib, values)
-NATIVE_RENDER_FILE = "app.py"
 NATIVE_RENDER_OUTPUT = "docker-compose.yaml"
 
 
@@ -37,16 +37,17 @@ def render_templates(app_version_path: str, test_values: dict) -> dict:
         return {}
 
     library_path = os.path.join(template_path, "library")
-    base_lib, app_lib = get_library_paths(library_path, app_details)
-    if os.path.isfile(os.path.join(app_lib, NATIVE_RENDER_FILE)) and os.path.isdir(
-        base_lib
-    ):
-        return render_native(base_lib, app_lib, test_values)
+    base_lib = get_global_library_path(library_path, app_details)
+    native_app_lib = os.path.join(template_path, NATIVE_APP_LIBRARY_DIR)
+    if os.path.isfile(os.path.join(native_app_lib, NATIVE_RENDER_FILE)) and os.path.isdir(base_lib):
+        return render_native(base_lib, native_app_lib, test_values)
 
     # Apps not migrated to app.py yet. Drop this path (and the jinja2 dependency) once every app renders natively
     return render_jinja(template_path, library_path, app_details, test_values)
 
 
+# FIXME: Drop with Jinja support, together with import_library, import_app_modules, get_app_library_path
+#  and the jinja2 dependency
 def render_jinja(
     template_path: str, library_path: str, app_details: dict, values: dict
 ) -> dict:
@@ -69,18 +70,20 @@ def render_jinja(
     return rendered_templates
 
 
-def get_library_paths(library_path: str, app_config: dict) -> tuple[str, str]:
-    """The base library the app uses (base_v1_0_0) and the app's own library (<train>/<app>/v1_0_1)."""
-    global_base_lib = os.path.join(
-        library_path, get_base_library_dir_name_from_version(app_config["lib_version"])
-    )
-    app_lib = os.path.join(
+def get_global_library_path(library_path: str, app_config: dict) -> str:
+    """The base library the app uses (base_v1_0_0)."""
+    return os.path.join(library_path, get_base_library_dir_name_from_version(app_config["lib_version"]))
+
+
+# FIXME: Drop with Jinja support (only import_library uses it, the native renderer reads templates/lib)
+def get_app_library_path(library_path: str, app_config: dict) -> str:
+    """The app's own library (<train>/<app>/v1_0_1)."""
+    return os.path.join(
         library_path,
         app_config["train"],
         app_config["name"],
         get_app_library_dir_name_from_version(app_config["version"]),
     )
-    return global_base_lib, app_lib
 
 
 def render_native(base_lib: str, app_lib: str, values: dict) -> dict:
@@ -128,10 +131,12 @@ def import_package(name: str, path: str) -> types.ModuleType:
     return module
 
 
+# FIXME: Drop with Jinja support (only render_jinja uses it)
 def import_library(library_path: str, app_config) -> dict:
     modules_context: dict[str, dict] = collections.defaultdict(dict)
     # 2 dirs which we want to import from
-    global_base_lib, app_lib = get_library_paths(library_path, app_config)
+    global_base_lib = get_global_library_path(library_path, app_config)
+    app_lib = get_app_library_path(library_path, app_config)
     additional_package_syspath = []
     if app_config["lib_version"] and os.path.isdir(global_base_lib):
         modules_context["base"] = import_app_modules(
@@ -148,6 +153,7 @@ def import_library(library_path: str, app_config) -> dict:
     return modules_context
 
 
+# FIXME: Drop with Jinja support (only import_library uses it)
 def import_app_modules(
     modules_path: str,
     parent_module_name: str,

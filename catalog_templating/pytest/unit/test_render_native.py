@@ -61,7 +61,9 @@ def app_path(tmp_path):
     (tmp_path / 'app.yaml').write_text('name: myapp\ntrain: community\nversion: 1.0.1\nlib_version: 1.0.0\n')
     library = tmp_path / 'templates' / 'library'
     write_files(library / 'base_v1_0_0', LIB)
+    # Published twice: the app library for the Jinja stub, templates/lib for the native renderer
     write_files(library / 'community' / 'myapp' / 'v1_0_1', APP)
+    write_files(tmp_path / 'templates' / 'lib', APP)
     (tmp_path / 'templates' / 'docker-compose.yaml').write_text(STUB)
     return tmp_path
 
@@ -80,7 +82,7 @@ def test_native_render_is_isolated_per_render(app_path):
     second = json.loads(render_templates(str(app_path), {'image': 'nginx'})['docker-compose.yaml'])
     # Fresh modules each render: no module level state carries over
     assert first['x-calls'] == second['x-calls'] == 1
-    assert not [name for name in sys.modules if name.startswith('_ix_render_')]
+    assert not [name for name in sys.modules if name.startswith('_tn_render_')]
 
 
 def test_native_render_lib_errors_keep_their_class(app_path):
@@ -88,17 +90,24 @@ def test_native_render_lib_errors_keep_their_class(app_path):
     with pytest.raises(Exception, match=r'No image for \[web\]') as exc:
         render_templates(str(app_path), {'image': ''})
     assert type(exc.value).__name__ == 'RenderError'
-    assert not [name for name in sys.modules if name.startswith('_ix_render_')]
+    assert not [name for name in sys.modules if name.startswith('_tn_render_')]
 
 
 def test_native_render_without_app_init(app_path):
-    (app_path / 'templates' / 'library' / 'community' / 'myapp' / 'v1_0_1' / '__init__.py').unlink()
+    (app_path / 'templates' / 'lib' / '__init__.py').unlink()
     data = json.loads(render_templates(str(app_path), {'image': 'nginx'})['docker-compose.yaml'])
     assert data['services'] == {'web': {'image': 'nginx'}}
 
 
-def test_jinja_render_without_app_py(app_path):
-    (app_path / 'templates' / 'library' / 'community' / 'myapp' / 'v1_0_1' / 'app.py').unlink()
+def test_native_render_ignores_app_library_copy(app_path):
+    write_files(app_path / 'templates' / 'library' / 'community' / 'myapp' / 'v1_0_1', {'consts.py': 'NAME = "x"\n'})
+    data = json.loads(render_templates(str(app_path), {'image': 'nginx'})['docker-compose.yaml'])
+    assert data['services'] == {'web': {'image': 'nginx'}}
+
+
+def test_jinja_render_without_templates_lib(app_path):
+    # The app library copy alone is what releases before the native renderer see: the stub renders it
+    (app_path / 'templates' / 'lib' / 'app.py').unlink()
     assert render_templates(str(app_path), {'image': 'nginx'}) == {'docker-compose.yaml': '"jinja"'}
 
 

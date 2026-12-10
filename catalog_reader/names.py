@@ -4,6 +4,11 @@ import os
 # Unversioned source of an app's own library in the dev directory,
 # published as templates/library/<train>/<app>/v<version>
 APP_LIBRARY_SOURCE_DIR = 'lib'
+# An app library with this file renders natively, through its render(lib, values)
+NATIVE_RENDER_FILE = 'app.py'
+# Where a native app's library is also published, relative to templates/, and the only place the native renderer
+# reads it from. The templates/library/<train>/<app>/v<version> copy is for the Jinja stub of older releases.
+NATIVE_APP_LIBRARY_DIR = 'lib'
 DEPRECATED_APPS_FILENAME = 'deprecations.yaml'
 LIBRARY_HASHES_FILENAME = 'hashes.yaml'
 RECOMMENDED_APPS_FILENAME = 'recommended_apps.yaml'

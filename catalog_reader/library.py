@@ -10,8 +10,8 @@ from apps_validation.utils import safe_yaml_load
 from .dev_directory import get_ci_development_directory
 from .hash_utils import EXCLUDED_NAMES, get_hash_of_directory
 from .names import (
-    APP_LIBRARY_SOURCE_DIR, get_app_library_dir_name_from_version, get_base_library_dir_name_from_version,
-    get_library_path, get_library_hashes_path,
+    APP_LIBRARY_SOURCE_DIR, NATIVE_APP_LIBRARY_DIR, NATIVE_RENDER_FILE, get_app_library_dir_name_from_version,
+    get_base_library_dir_name_from_version, get_library_path, get_library_hashes_path,
 )
 
 
@@ -47,6 +47,7 @@ def copy_app_libraries(catalog_path: str, app_path: str, destination_path: str |
     Copy the base library the app uses from the catalog library and the app library from its unversioned
     source to the paths the renderer imports them from, templates/library/base_v<lib_version> and
     templates/library/<train>/<app>/v<version> of destination_path (the app itself by default).
+    An app library with an app.py is also copied to templates/lib, where the native renderer reads it.
     Copies already there are replaced, so they never outlive a version or library change.
     """
     destination_path = destination_path or app_path
@@ -65,6 +66,8 @@ def copy_app_libraries(catalog_path: str, app_path: str, destination_path: str |
         for old_copy in library_path.iterdir():
             if old_copy.is_dir() and (old_copy.name.startswith('base_') or old_copy.name == app_config['train']):
                 shutil.rmtree(old_copy)
+    native_app_library_path = pathlib.Path(destination_path, 'templates', NATIVE_APP_LIBRARY_DIR)
+    shutil.rmtree(native_app_library_path, ignore_errors=True)
 
     if lib_version:
         shutil.copytree(
@@ -74,12 +77,15 @@ def copy_app_libraries(catalog_path: str, app_path: str, destination_path: str |
 
     app_lib_path = os.path.join(app_path, APP_LIBRARY_SOURCE_DIR)
     if os.path.isdir(app_lib_path):
+        # FIXME: Stop publishing this copy once releases rendering through the Jinja stub are no longer supported
         shutil.copytree(
             app_lib_path,
             library_path / app_config['train'] / app_config['name'] /
             get_app_library_dir_name_from_version(app_config['version']),
             ignore=shutil.ignore_patterns(*EXCLUDED_NAMES),
         )
+        if os.path.isfile(os.path.join(app_lib_path, NATIVE_RENDER_FILE)):
+            shutil.copytree(app_lib_path, native_app_library_path, ignore=shutil.ignore_patterns(*EXCLUDED_NAMES))
 
 
 def prepare_dev_apps_libraries(catalog_path: str, to_prepare_apps: dict[str, list[str]] | None = None) -> None:
