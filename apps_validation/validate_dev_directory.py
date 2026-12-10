@@ -15,6 +15,7 @@ from .app_version import validate_app_version_file
 from .validate_app_version import validate_catalog_item_version
 from .validate_deprecated_apps_file import validate_deprecated_apps
 from .validate_library import validate_base_libraries
+from .validate_templates import validate_native_render_parity
 
 
 def validate_dev_directory_structure(catalog_path: str, to_check_apps: dict) -> None:
@@ -75,11 +76,12 @@ def validate_app(app_dir_path: str, schema: str, train_name: str) -> None:
     validate_catalog_item_version(
         app_dir_path, schema, get_app_version(app_dir_path), app_name, True, train_name=train_name,
     )
+    # FIXME: Drop with Jinja support
+    validate_native_render_parity(app_dir_path, f'{schema}.templates', verrors)
+    verrors.check()
 
     required_files = set(REQUIRED_METADATA_FILES)
-    available_files = set(
-        f for f in filter(lambda f: os.path.isfile(os.path.join(app_dir_path, f)), os.listdir(app_dir_path))
-    )
+    available_files = {entry.name for entry in os.scandir(app_dir_path) if entry.is_file()}
     if missing_files := required_files - available_files:
         verrors.add(
             f'{schema}.required_files',

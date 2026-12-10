@@ -1,3 +1,4 @@
+import copy
 import os
 import pathlib
 import re
@@ -7,7 +8,9 @@ from apps_exceptions import ValidationErrors
 from apps_validation.utils import safe_yaml_load
 from catalog_reader.app_utils import get_app_basic_details, get_values
 from catalog_reader.names import NATIVE_APP_LIBRARY_DIR, NATIVE_RENDER_FILE
-from catalog_templating.render import render_templates
+from catalog_templating.render import (
+    get_global_library_path, render_jinja, render_native, render_templates,
+)
 
 from .names import get_test_values_dir_path, get_test_values_from_test_dir
 from .portals import validate_portals_and_notes
@@ -91,6 +94,57 @@ def validate_template_rendering(app_path: str, schema: str, verrors: ValidationE
                 validate_portals_and_notes(schema, rendered_config)
             except ValidationErrors as ve:
                 verrors.extend(ve)
+
+
+# FIXME: Drop with Jinja support, there is no stub left to compare with
+def validate_native_render_parity(app_path: str, schema: str, verrors: ValidationErrors) -> None:
+    """
+    A native app is published twice: templates/lib for the native renderer and the app library for the Jinja stub
+    of older releases. Both have to render the same compose file with every test values file.
+    Only for the dev directory in CI, middleware never renders an app twice.
+    """
+    template_path = os.path.join(app_path, 'templates')
+    native_app_lib = os.path.join(template_path, NATIVE_APP_LIBRARY_DIR)
+    if not os.path.isfile(os.path.join(native_app_lib, NATIVE_RENDER_FILE)):
+        return
+
+    library_path = os.path.join(template_path, 'library')
+    app_details = get_app_basic_details(app_path)
+    base_lib = get_global_library_path(library_path, app_details)
+    # Sorted, so the errors come out in the same order on every filesystem
+    for test_values_file in sorted(get_test_values_from_test_dir(app_path)):
+        values = get_values(os.path.join(get_test_values_dir_path(app_path), test_values_file)) | get_values(
+            os.path.join(app_path, 'ix_values.yaml')
+        )
+        try:
+            native = render_native(base_lib, native_app_lib, copy.deepcopy(values))
+            stub = render_jinja(template_path, library_path, app_details, copy.deepcopy(values))
+        except Exception as e:
+            verrors.add(
+                f'{schema}.parity', f'Failed to render natively and through the stub using {test_values_file!r}: {e}'
+            )
+            continue
+
+        if differing := get_rendered_differences(parse_rendered(native), parse_rendered(stub)):
+            verrors.add(
+                f'{schema}.parity',
+                f'Native and stub renders differ using {test_values_file!r} in {", ".join(differing)}',
+            )
+
+
+# FIXME: Drop with Jinja support, there is no stub left to compare with
+def parse_rendered(rendered: dict[str, str]) -> dict[str, dict]:
+    return {file_name: safe_yaml_load(content) or {} for file_name, content in rendered.items()}
+
+
+# FIXME: Drop with Jinja support, there is no stub left to compare with
+def get_rendered_differences(first: dict[str, dict], second: dict[str, dict]) -> list[str]:
+    """Rendered files only one side has, then <file>:<top level key> for the keys that differ."""
+    differences = sorted(first.keys() ^ second.keys())
+    for file_name in sorted(first.keys() & second.keys()):
+        a, b = first[file_name], second[file_name]
+        differences.extend(f'{file_name}:{key}' for key in sorted(a.keys() | b.keys()) if a.get(key) != b.get(key))
+    return differences
 
 
 def validate_library(app_path: str, schema: str, verrors: ValidationErrors) -> None:

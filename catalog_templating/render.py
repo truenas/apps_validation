@@ -191,8 +191,9 @@ def import_app_modules(
                 )
     finally:
         for entry in additional_package_syspath:
+            # The parent directory is what was added above, removing entry itself left it on sys.path for good
             with contextlib.suppress(ValueError):
-                sys.path.remove(entry)
+                sys.path.remove(os.path.dirname(entry))
 
             remove_pycache(entry)
 
