@@ -24,12 +24,10 @@ def validate_templates(app_path: str, schema: str, verrors: ValidationErrors) ->
     elif not templates_dir.is_dir():
         verrors.add(schema, 'Templates is not a directory')
     else:
-        if (library_path := templates_dir / 'library').exists():
-            if library_path.exists():
-                if not library_path.is_dir():
-                    verrors.add(f'{schema}.library', 'Library is not a directory')
-                else:
-                    validate_library(app_path, f'{schema}.library', verrors)
+        if (library_path := templates_dir / 'library').is_dir():
+            validate_library(app_path, f'{schema}.library', verrors)
+        elif library_path.exists():
+            verrors.add(f'{schema}.library', 'Library is not a directory')
 
         if (templates_dir / NATIVE_APP_LIBRARY_DIR / NATIVE_RENDER_FILE).is_file():
             # Native apps render from templates/lib/app.py, their template files are only stubs for older releases
