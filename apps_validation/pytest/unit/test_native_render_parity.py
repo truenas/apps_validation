@@ -43,11 +43,8 @@ def write_files(path, files):
 
 @pytest.fixture(autouse=True)
 def forget_stub_imports():
-    # The Jinja loader's relative imports cache the library packages by their bare directory names,
-    # and it leaves the directories it added on sys.path
-    sys_path = list(sys.path)
+    # The Jinja loader's relative imports cache the library packages by their bare directory names
     yield
-    sys.path[:] = sys_path
     for name in [name for name in sys.modules if name.split('.')[0] in ('base_v1_0_0', 'v1_0_1')]:
         del sys.modules[name]
 
