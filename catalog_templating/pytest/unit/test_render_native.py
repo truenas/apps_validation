@@ -108,7 +108,10 @@ def test_native_render_ignores_app_library_copy(app_path):
 def test_jinja_render_without_templates_lib(app_path):
     # The app library copy alone is what releases before the native renderer see: the stub renders it
     (app_path / 'templates' / 'lib' / 'app.py').unlink()
+    sys_path = list(sys.path)
     assert render_templates(str(app_path), {'image': 'nginx'}) == {'docker-compose.yaml': '"jinja"'}
+    # The Jinja loader removes the library directories it put on sys.path
+    assert sys.path == sys_path
 
 
 def test_no_pycache_left_behind(app_path):
