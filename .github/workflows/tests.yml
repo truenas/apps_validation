@@ -26,3 +26,4 @@ jobs:
           pytest catalog_reader/pytest/unit/
           pytest apps_schema/pytest/unit/
           pytest apps_ci/pytest/unit/
+          pytest catalog_templating/pytest/unit/
