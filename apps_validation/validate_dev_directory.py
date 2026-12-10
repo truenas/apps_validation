@@ -81,9 +81,7 @@ def validate_app(app_dir_path: str, schema: str, train_name: str) -> None:
     verrors.check()
 
     required_files = set(REQUIRED_METADATA_FILES)
-    available_files = set(
-        f for f in filter(lambda f: os.path.isfile(os.path.join(app_dir_path, f)), os.listdir(app_dir_path))
-    )
+    available_files = {entry.name for entry in os.scandir(app_dir_path) if entry.is_file()}
     if missing_files := required_files - available_files:
         verrors.add(
             f'{schema}.required_files',
