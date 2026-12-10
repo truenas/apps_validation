@@ -6,6 +6,7 @@ import yaml
 from apps_exceptions import ValidationErrors
 from apps_validation.utils import safe_yaml_load
 from catalog_reader.app_utils import get_app_basic_details, get_values
+from catalog_reader.names import NATIVE_APP_LIBRARY_DIR, NATIVE_RENDER_FILE
 from catalog_templating.render import render_templates
 
 from .names import get_test_values_dir_path, get_test_values_from_test_dir
@@ -30,18 +31,24 @@ def validate_templates(app_path: str, schema: str, verrors: ValidationErrors) ->
                 else:
                     validate_library(app_path, f'{schema}.library', verrors)
 
-        found_compose_file = False
-        for entry in templates_dir.iterdir():
-            if entry.name.endswith('.yaml'):
-                if not entry.is_file():
-                    verrors.add(schema, f'{entry.name!r} template file is not a file')
-                else:
-                    found_compose_file = True
-
-        if not found_compose_file:
-            verrors.add(schema, 'No template files found in templates directory')
-        else:
+        if (templates_dir / NATIVE_APP_LIBRARY_DIR / NATIVE_RENDER_FILE).is_file():
+            # Native apps render from templates/lib/app.py, their template files are only stubs for older releases
             validate_template_rendering(app_path, schema, verrors)
+        else:
+            # FIXME: Drop with Jinja support. Every app renders natively then, so this branch becomes an error:
+            #  verrors.add(schema, f'{NATIVE_APP_LIBRARY_DIR}/{NATIVE_RENDER_FILE} not found in templates directory')
+            found_compose_file = False
+            for entry in templates_dir.iterdir():
+                if entry.name.endswith('.yaml'):
+                    if not entry.is_file():
+                        verrors.add(schema, f'{entry.name!r} template file is not a file')
+                    else:
+                        found_compose_file = True
+
+            if not found_compose_file:
+                verrors.add(schema, 'No template files found in templates directory')
+            else:
+                validate_template_rendering(app_path, schema, verrors)
 
     verrors.check()
 
