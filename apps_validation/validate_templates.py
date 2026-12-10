@@ -111,7 +111,8 @@ def validate_native_render_parity(app_path: str, schema: str, verrors: Validatio
     library_path = os.path.join(template_path, 'library')
     app_details = get_app_basic_details(app_path)
     base_lib = get_global_library_path(library_path, app_details)
-    for test_values_file in get_test_values_from_test_dir(app_path):
+    # Sorted, so the errors come out in the same order on every filesystem
+    for test_values_file in sorted(get_test_values_from_test_dir(app_path)):
         values = get_values(os.path.join(get_test_values_dir_path(app_path), test_values_file)) | get_values(
             os.path.join(app_path, 'ix_values.yaml')
         )
