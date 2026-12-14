@@ -1,3 +1,5 @@
+import datetime
+
 import yaml
 
 from typing import IO, Any
@@ -22,6 +24,21 @@ def validate_key_value_types(data_to_check, mapping, verrors, schema):
         required = key_mapping[2] if len(key_mapping) == 3 else True
 
         if required and key not in data_to_check:
-            verrors.add(f'{schema}.{key}', f'Missing required {key!r} key.')
+            verrors.add(f"{schema}.{key}", f"Missing required {key!r} key.")
         elif key in data_to_check and not isinstance(data_to_check[key], value_type):
-            verrors.add(f'{schema}.{key}', f'{key!r} value should be a {value_type.__name__!r}')
+            verrors.add(
+                f"{schema}.{key}", f"{key!r} value should be a {value_type.__name__!r}"
+            )
+
+
+def check_date(value: str) -> None:
+    try:
+        datetime.datetime.strptime(value, "%Y-%m-%d")
+    except ValueError:
+        raise ValueError("must be a date (YYYY-MM-DD)") from None
+
+
+def check_version(value: str) -> None:
+    parts = value.split(".")
+    if len(parts) != 3 or not all(part.isdigit() for part in parts):
+        raise ValueError("must be a version (1.2.3)")
