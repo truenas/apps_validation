@@ -58,3 +58,24 @@ module = [
     "middlewared.*",
 ]
 ignore_missing_imports = true
+
+[tool.ruff]
+line-length = 120
+# The oldest Python TrueNAS runs this on
+target-version = "py311"
+
+[tool.ruff.lint]
+select = [
+    # pycodestyle
+    "E",
+    "W",
+    # Pyflakes
+    "F",
+    # isort
+    "I",
+    # pyupgrade
+    "UP",
+]
+
+[tool.ruff.lint.isort]
+force-sort-within-sections = true
