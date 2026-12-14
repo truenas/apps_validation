@@ -2,8 +2,8 @@ from .base import BaseSchema
 
 
 class StringSchema(BaseSchema):
-    DEFAULT_TYPE = 'string'
-    SCHEMA_NAME = 'string'
+    DEFAULT_TYPE = "string"
+    SCHEMA_NAME = "string"
 
     def __init__(self, data):
         self.min_length = self.max_length = self.enum = self.private = self.valid_chars = self.valid_chars_error = None
@@ -11,29 +11,28 @@ class StringSchema(BaseSchema):
 
     def json_schema(self):
         schema = super().json_schema()
-        schema['properties'].update({
-            'min_length': {
-                'type': 'integer',
-            },
-            'max_length': {
-                'type': 'integer',
-            },
-            'private': {
-                'type': 'boolean',
-            },
-            'valid_chars': {
-                'type': 'string',
-            },
-            'valid_chars_error': {
-                'type': 'string'
-            },
-        })
+        schema["properties"].update(
+            {
+                "min_length": {
+                    "type": "integer",
+                },
+                "max_length": {
+                    "type": "integer",
+                },
+                "private": {
+                    "type": "boolean",
+                },
+                "valid_chars": {
+                    "type": "string",
+                },
+                "valid_chars_error": {"type": "string"},
+            }
+        )
         return schema
 
 
 class TextFieldSchema(StringSchema):
-
-    SCHEMA_NAME = 'text'
+    SCHEMA_NAME = "text"
 
     def __init__(self, data):
         super().__init__(data)
@@ -41,47 +40,49 @@ class TextFieldSchema(StringSchema):
 
     def json_schema(self):
         schema = super().json_schema()
-        schema['properties'].update({
-            'max_length': {
-                'type': 'integer',
-                'const': 1024 * 1024,
-            },
-            'language': {
-                'type': 'string',
-                'enum': ['yaml', 'json', 'toml', 'text'],
+        schema["properties"].update(
+            {
+                "max_length": {
+                    "type": "integer",
+                    "const": 1024 * 1024,
+                },
+                "language": {
+                    "type": "string",
+                    "enum": ["yaml", "json", "toml", "text"],
+                },
             }
-        })
+        )
         return schema
 
 
 class PathSchema(BaseSchema):
-    DEFAULT_TYPE = 'string'
-    SCHEMA_NAME = 'path'
+    DEFAULT_TYPE = "string"
+    SCHEMA_NAME = "path"
 
 
 class HostPathSchema(BaseSchema):
-    DEFAULT_TYPE = 'string'
-    SCHEMA_NAME = 'hostpath'
+    DEFAULT_TYPE = "string"
+    SCHEMA_NAME = "hostpath"
 
 
 class HostPathDirSchema(BaseSchema):
-    DEFAULT_TYPE = 'string'
-    SCHEMA_NAME = 'hostpathdirectory'
+    DEFAULT_TYPE = "string"
+    SCHEMA_NAME = "hostpathdirectory"
 
 
 class HostPathFileSchema(BaseSchema):
-    DEFAULT_TYPE = 'string'
-    SCHEMA_NAME = 'hostpathfile'
+    DEFAULT_TYPE = "string"
+    SCHEMA_NAME = "hostpathfile"
 
 
 class URISchema(BaseSchema):
-    DEFAULT_TYPE = 'string'
-    SCHEMA_NAME = 'uri'
+    DEFAULT_TYPE = "string"
+    SCHEMA_NAME = "uri"
 
 
 class IPAddrSchema(BaseSchema):
-    DEFAULT_TYPE = 'string'
-    SCHEMA_NAME = 'ipaddr'
+    DEFAULT_TYPE = "string"
+    SCHEMA_NAME = "ipaddr"
 
     def __init__(self, data):
         self.ipv4 = self.ipv6 = self.cidr = None
@@ -89,9 +90,11 @@ class IPAddrSchema(BaseSchema):
 
     def json_schema(self):
         schema = super().json_schema()
-        schema['properties'].update({
-            'ipv4': {'type': 'boolean'},
-            'ipv6': {'type': 'boolean'},
-            'cidr': {'type': 'boolean'},
-        })
+        schema["properties"].update(
+            {
+                "ipv4": {"type": "boolean"},
+                "ipv6": {"type": "boolean"},
+                "cidr": {"type": "boolean"},
+            }
+        )
         return schema

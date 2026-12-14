@@ -1,14 +1,15 @@
+from collections import defaultdict
 import contextlib
 import pathlib
-import yaml
 
-from collections import defaultdict
-from jsonschema import validate as json_schema_validate, ValidationError as JsonValidationError
+from jsonschema import ValidationError as JsonValidationError
+from jsonschema import validate as json_schema_validate
+import yaml
 
 from apps_exceptions import ValidationErrors
 from catalog_reader.dev_directory import get_ci_development_directory
-from catalog_reader.library import get_library_hashes, get_hashes_of_base_lib_versions, RE_VERSION
-from catalog_reader.names import get_library_path, get_library_hashes_path
+from catalog_reader.library import RE_VERSION, get_hashes_of_base_lib_versions, get_library_hashes
+from catalog_reader.names import get_library_hashes_path, get_library_path
 
 from .json_schema_utils import BASE_LIBRARIES_JSON_SCHEMA
 from .utils import safe_yaml_load
@@ -21,17 +22,17 @@ def validate_used_library_versions(catalog_path: str, verrors: ValidationErrors)
     """
     library_path = pathlib.Path(get_library_path(catalog_path))
     missing_versions = defaultdict(list)
-    for app_config_path in sorted(pathlib.Path(get_ci_development_directory(catalog_path)).glob('*/*/app.yaml')):
+    for app_config_path in sorted(pathlib.Path(get_ci_development_directory(catalog_path)).glob("*/*/app.yaml")):
         # A broken app.yaml is reported by the validation of that app
         with contextlib.suppress(yaml.YAMLError):
-            with open(app_config_path, 'r') as f:
+            with open(app_config_path) as f:
                 app_config = safe_yaml_load(f)
-            lib_version = app_config.get('lib_version') if isinstance(app_config, dict) else None
+            lib_version = app_config.get("lib_version") if isinstance(app_config, dict) else None
             if lib_version and not (library_path / str(lib_version)).is_dir():
-                missing_versions[str(lib_version)].append(f'{app_config_path.parts[-3]}/{app_config_path.parts[-2]}')
+                missing_versions[str(lib_version)].append(f"{app_config_path.parts[-3]}/{app_config_path.parts[-2]}")
 
     for lib_version, apps in missing_versions.items():
-        verrors.add(f'library.{lib_version}', f'Library version is used by {", ".join(apps)} but does not exist')
+        verrors.add(f"library.{lib_version}", f"Library version is used by {', '.join(apps)} but does not exist")
 
 
 def validate_base_libraries(catalog_path: str, verrors: ValidationErrors) -> None:
@@ -46,11 +47,11 @@ def validate_base_libraries(catalog_path: str, verrors: ValidationErrors) -> Non
             found_libs = True
         else:
             verrors.add(
-                f'library.{entry.name}', 'Library version folder should conform to semantic versioning i.e 1.0.0'
+                f"library.{entry.name}", "Library version folder should conform to semantic versioning i.e 1.0.0"
             )
 
     if found_libs and not pathlib.Path(get_library_hashes_path(library_path)).exists():
-        verrors.add('library', 'Library hashes file is missing')
+        verrors.add("library", "Library hashes file is missing")
 
     validate_used_library_versions(catalog_path, verrors)
 
@@ -60,20 +61,20 @@ def validate_base_libraries(catalog_path: str, verrors: ValidationErrors) -> Non
     try:
         json_schema_validate(get_local_hashes_contents, BASE_LIBRARIES_JSON_SCHEMA)
     except JsonValidationError as e:
-        verrors.add('library', f'Invalid format specified for library hashes: {e}')
+        verrors.add("library", f"Invalid format specified for library hashes: {e}")
 
     verrors.check()
 
     try:
         hashes = get_hashes_of_base_lib_versions(catalog_path)
     except Exception as e:
-        verrors.add('library', f'Error while generating hashes for library versions: {e}')
+        verrors.add("library", f"Error while generating hashes for library versions: {e}")
     else:
         if hashes != get_local_hashes_contents:
             verrors.add(
-                'library',
-                'Generated hashes for library versions do not match with the existing '
-                'hashes file and need to be updated'
+                "library",
+                "Generated hashes for library versions do not match with the existing "
+                "hashes file and need to be updated",
             )
 
     verrors.check()

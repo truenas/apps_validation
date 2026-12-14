@@ -4,12 +4,10 @@ from .base import BaseFeature
 
 
 class DefinitionGPUConfigurationFeature(BaseFeature):
-
-    NAME = 'definitions/gpu_configuration'
+    NAME = "definitions/gpu_configuration"
     VALID_SCHEMAS = [DictSchema]
 
 
 class DefinitionTimezoneFeature(BaseFeature):
-
-    NAME = 'definitions/timezone'
+    NAME = "definitions/timezone"
     VALID_SCHEMAS = [StringSchema]

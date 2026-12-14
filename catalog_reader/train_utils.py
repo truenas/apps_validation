@@ -8,4 +8,4 @@ def is_train_valid(train_name: str, train_location: str) -> bool:
 
 
 def get_train_path(catalog_location: str) -> str:
-    return os.path.join(catalog_location, 'trains')
+    return os.path.join(catalog_location, "trains")

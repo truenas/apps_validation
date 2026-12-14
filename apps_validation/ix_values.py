@@ -1,48 +1,50 @@
-from jsonschema import validate as json_schema_validate, ValidationError as JsonValidationError
+from jsonschema import ValidationError as JsonValidationError
+from jsonschema import validate as json_schema_validate
 
 from apps_exceptions import ValidationErrors
 
-
 CUSTOM_PORTALS_JSON_SCHEMA = {
-    'type': 'array',
-    'items': {
-        'type': 'object',
-        'properties': {
-            'portalName': {
-                'type': 'string',
+    "type": "array",
+    "items": {
+        "type": "object",
+        "properties": {
+            "portalName": {
+                "type": "string",
             },
-            'protocol': {
-                'type': 'string', 'enum': ['http', 'https'],
+            "protocol": {
+                "type": "string",
+                "enum": ["http", "https"],
             },
-            'useNodeIP': {
-                'type': 'boolean',
+            "useNodeIP": {
+                "type": "boolean",
             },
-            'port': {
-                'type': 'integer',
+            "port": {
+                "type": "integer",
             },
-            'path': {
-                'type': 'string',
+            "path": {
+                "type": "string",
             },
         },
-        'allOf': [
+        "allOf": [
             {
-                'if': {
-                    'properties': {
-                        'useNodeIP': {
-                            'const': False,
+                "if": {
+                    "properties": {
+                        "useNodeIP": {
+                            "const": False,
                         },
                     },
                 },
-                'then': {
-                    'required': ['host'],
-                    'properties': {
-                        'host': {
-                            'type': 'string',
+                "then": {
+                    "required": ["host"],
+                    "properties": {
+                        "host": {
+                            "type": "string",
                         },
                     },
                 },
-            }],
-        'required': ['portalName', 'protocol', 'useNodeIP', 'port'],
+            }
+        ],
+        "required": ["portalName", "protocol", "useNodeIP", "port"],
     },
 }
 
@@ -54,6 +56,6 @@ def validate_ix_values_schema(schema, data):
     try:
         json_schema_validate(data, CUSTOM_PORTALS_JSON_SCHEMA)
     except JsonValidationError as e:
-        verrors.add(schema, f'Failed to validate schema: {e}')
+        verrors.add(schema, f"Failed to validate schema: {e}")
 
     verrors.check()

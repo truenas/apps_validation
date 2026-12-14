@@ -1,6 +1,7 @@
 *.egg-info/*
 build/*
 .idea/*
+.vscode
 apps_ci/**/__pycache__/
 apps_exceptions/**/__pycache__/
 apps_schema/__pycache__/*

@@ -4,6 +4,5 @@ from .base import BaseFeature
 
 
 class ACLFeature(BaseFeature):
-
-    NAME = 'normalize/acl'
+    NAME = "normalize/acl"
     VALID_SCHEMAS = [DictSchema]

@@ -3,19 +3,23 @@ import os
 import pathlib
 import re
 import shutil
+
 import yaml
 
 from apps_exceptions import CatalogDoesNotExist, ValidationErrors
 from apps_validation.utils import safe_yaml_load
+
 from .dev_directory import get_ci_development_directory
 from .hash_utils import EXCLUDED_NAMES, get_hash_of_directory
 from .names import (
-    APP_LIBRARY_SOURCE_DIR, get_app_library_dir_name_from_version, get_base_library_dir_name_from_version,
-    get_library_path, get_library_hashes_path,
+    APP_LIBRARY_SOURCE_DIR,
+    get_app_library_dir_name_from_version,
+    get_base_library_dir_name_from_version,
+    get_library_hashes_path,
+    get_library_path,
 )
 
-
-RE_VERSION = re.compile(r'^\d+.\d+\.\d+$')
+RE_VERSION = re.compile(r"^\d+.\d+\.\d+$")
 
 
 def get_library_hashes(library_path: str) -> dict:
@@ -23,7 +27,7 @@ def get_library_hashes(library_path: str) -> dict:
     This reads from library hashes file and returns the hashes
     """
     with contextlib.suppress(FileNotFoundError, yaml.YAMLError):
-        with open(get_library_hashes_path(library_path), 'r') as f:
+        with open(get_library_hashes_path(library_path)) as f:
             data: dict = safe_yaml_load(f)
             return data
     return {}
@@ -50,25 +54,26 @@ def copy_app_libraries(catalog_path: str, app_path: str, destination_path: str |
     Copies already there are replaced, so they never outlive a version or library change.
     """
     destination_path = destination_path or app_path
-    with open(os.path.join(app_path, 'app.yaml'), 'r') as f:
+    with open(os.path.join(app_path, "app.yaml")) as f:
         app_config = safe_yaml_load(f)
 
-    lib_version = app_config.get('lib_version')
-    base_lib_path = os.path.join(get_library_path(catalog_path), lib_version or '')
+    lib_version = app_config.get("lib_version")
+    base_lib_path = os.path.join(get_library_path(catalog_path), lib_version or "")
     if lib_version and not os.path.isdir(base_lib_path):
         verrors = ValidationErrors()
-        verrors.add('lib_version', f'Library version {lib_version!r} of {app_config["name"]!r} does not exist')
+        verrors.add("lib_version", f"Library version {lib_version!r} of {app_config['name']!r} does not exist")
         verrors.check()
 
-    library_path = pathlib.Path(destination_path, 'templates/library')
+    library_path = pathlib.Path(destination_path, "templates/library")
     if library_path.is_dir():
         for old_copy in library_path.iterdir():
-            if old_copy.is_dir() and (old_copy.name.startswith('base_') or old_copy.name == app_config['train']):
+            if old_copy.is_dir() and (old_copy.name.startswith("base_") or old_copy.name == app_config["train"]):
                 shutil.rmtree(old_copy)
 
     if lib_version:
         shutil.copytree(
-            base_lib_path, library_path / get_base_library_dir_name_from_version(lib_version),
+            base_lib_path,
+            library_path / get_base_library_dir_name_from_version(lib_version),
             ignore=shutil.ignore_patterns(*EXCLUDED_NAMES),
         )
 
@@ -76,8 +81,10 @@ def copy_app_libraries(catalog_path: str, app_path: str, destination_path: str |
     if os.path.isdir(app_lib_path):
         shutil.copytree(
             app_lib_path,
-            library_path / app_config['train'] / app_config['name'] /
-            get_app_library_dir_name_from_version(app_config['version']),
+            library_path
+            / app_config["train"]
+            / app_config["name"]
+            / get_app_library_dir_name_from_version(app_config["version"]),
             ignore=shutil.ignore_patterns(*EXCLUDED_NAMES),
         )
 
@@ -101,12 +108,12 @@ def prepare_dev_apps_libraries(catalog_path: str, to_prepare_apps: dict[str, lis
                 for app in sorted(apps, key=lambda e: e.name):
                     if to_prepare_apps is not None and app.name not in to_prepare_apps[train.name]:
                         continue
-                    if not os.path.isfile(os.path.join(app.path, 'app.yaml')):
+                    if not os.path.isfile(os.path.join(app.path, "app.yaml")):
                         continue
 
                     try:
                         copy_app_libraries(catalog_path, app.path)
                     except ValidationErrors as e:
-                        verrors.add_child(f'dev.{train.name}.{app.name}', e)
+                        verrors.add_child(f"dev.{train.name}.{app.name}", e)
 
     verrors.check()

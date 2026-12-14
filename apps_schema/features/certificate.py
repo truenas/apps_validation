@@ -4,6 +4,5 @@ from .base import BaseFeature
 
 
 class CertificateFeature(BaseFeature):
-
-    NAME = 'definitions/certificate'
+    NAME = "definitions/certificate"
     VALID_SCHEMAS = [IntegerSchema]
