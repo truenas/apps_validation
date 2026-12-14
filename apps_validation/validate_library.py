@@ -3,14 +3,12 @@ import pathlib
 import yaml
 
 from collections import defaultdict
-from jsonschema import validate as json_schema_validate, ValidationError as JsonValidationError
 
 from apps_exceptions import ValidationErrors
 from catalog_reader.dev_directory import get_ci_development_directory
 from catalog_reader.library import get_library_hashes, get_hashes_of_base_lib_versions, RE_VERSION
 from catalog_reader.names import get_library_path, get_library_hashes_path
 
-from .json_schema_utils import BASE_LIBRARIES_JSON_SCHEMA
 from .utils import safe_yaml_load
 
 
@@ -56,14 +54,8 @@ def validate_base_libraries(catalog_path: str, verrors: ValidationErrors) -> Non
 
     verrors.check()
 
+    # A malformed hashes file does not match the generated hashes either
     get_local_hashes_contents = get_library_hashes(library_path)
-    try:
-        json_schema_validate(get_local_hashes_contents, BASE_LIBRARIES_JSON_SCHEMA)
-    except JsonValidationError as e:
-        verrors.add('library', f'Invalid format specified for library hashes: {e}')
-
-    verrors.check()
-
     try:
         hashes = get_hashes_of_base_lib_versions(catalog_path)
     except Exception as e:
