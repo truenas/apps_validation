@@ -142,12 +142,3 @@ CATALOG_JSON_SCHEMA = {
         }
     }
 }
-RECOMMENDED_APPS_JSON_SCHEMA = {
-    'type': 'object',
-    'patternProperties': {
-        '.*': {
-            'type': 'array',
-            'items': {'type': 'string'},
-        }
-    },
-}
