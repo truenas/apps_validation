@@ -3,7 +3,17 @@ import typing
 
 import pytest
 
-from apps_validation.parse import MinLength, ParseError, Pattern, parse
+from apps_validation.parse import MinLength, ParseError, parse
+
+
+def check_version(value):
+    if len(value.split(".")) != 3 or not all(part.isdigit() for part in value.split(".")):
+        raise ValueError("must be a version")
+
+
+def check_label(value):
+    if not value.islower():
+        raise ValueError("must be lowercase")
 
 
 @dataclasses.dataclass(frozen=True, slots=True, kw_only=True)
@@ -25,8 +35,8 @@ class Parent:
     children: list[Child] = dataclasses.field(default_factory=list)
     strict_child: StrictChild | None = None
     scheme: typing.Literal["http", "https"] = "http"
-    version: typing.Annotated[str, Pattern(r"\d+\.\d+\.\d+")] = "1.0.0"
-    labels: dict[typing.Annotated[str, Pattern("[a-z]+")], str] = dataclasses.field(
+    version: typing.Annotated[str, check_version] = "1.0.0"
+    labels: dict[typing.Annotated[str, check_label], str] = dataclasses.field(
         default_factory=dict
     )
     ref: list[str] = dataclasses.field(default_factory=list, metadata={"key": "$ref"})
@@ -87,9 +97,9 @@ def test__parse__valid():
             {"name": "a", "child": None, "scheme": "ftp"},
             "scheme: must be one of 'http', 'https'",
         ),
-        ({"name": "a", "child": None, "version": "1.2.3a"}, r"version: must match"),
-        ({"name": "a", "child": None, "version": "1a2b3"}, r"version: must match"),
-        ({"name": "a", "child": None, "labels": {"A": "x"}}, "labels.A: must match"),
+        ({"name": "a", "child": None, "version": "1.2.3a"}, r"^version: must be a version$"),
+        ({"name": "a", "child": None, "version": "1a2b3"}, r"^version: must be a version$"),
+        ({"name": "a", "child": None, "labels": {"A": "x"}}, "labels.A: must be lowercase"),
         ({"name": "a", "child": None, "$ref": "x"}, r"\$ref: must be of type array"),
         (
             {"name": "a", "child": None, "value": True},

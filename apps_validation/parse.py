@@ -1,9 +1,10 @@
 import dataclasses
-import re
 import types
 import typing
 
-__all__ = ["MinLength", "ParseError", "Pattern", "parse"]
+__all__ = ["MinLength", "ParseError", "parse"]
+
+T = typing.TypeVar("T")
 
 
 TYPE_NAMES = {
@@ -24,17 +25,6 @@ class ParseError(ValueError):
 
 
 @dataclasses.dataclass(frozen=True, slots=True)
-class Pattern:
-    """`Annotated[str, Pattern(...)]`: the whole string must match `regex`."""
-
-    regex: str
-
-    def __call__(self, value: str) -> None:
-        if not re.fullmatch(self.regex, value):
-            raise ValueError(f"must match {self.regex!r}")
-
-
-@dataclasses.dataclass(frozen=True, slots=True)
 class MinLength:
     """`Annotated[str, MinLength(...)]`: the string must have at least `length` characters."""
 
@@ -45,7 +35,15 @@ class MinLength:
             raise ValueError(f"must be at least {self.length} characters long")
 
 
-def parse(tp, value, path: str = "", *, strict: bool = True):
+@typing.overload
+def parse(tp: type[T], value: typing.Any, path: str = "", *, strict: bool = True) -> T: ...
+
+
+@typing.overload
+def parse(tp: typing.Any, value: typing.Any, path: str = "", *, strict: bool = True) -> typing.Any: ...
+
+
+def parse(tp, value, path="", *, strict=True):
     """
     Check that `value` decoded from YAML or JSON matches `tp` and return it built as `tp`.
 
