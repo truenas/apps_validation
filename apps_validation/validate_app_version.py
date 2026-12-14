@@ -2,7 +2,6 @@ import os
 import pathlib
 import yaml
 
-from jsonschema import validate as json_schema_validate, ValidationError as JsonValidationError
 from semantic_version import Version
 
 from apps_exceptions import ValidationErrors
@@ -10,9 +9,9 @@ from catalog_reader.app_utils import get_app_basic_details
 from catalog_reader.hash_utils import get_hash_of_directory
 from catalog_reader.names import get_base_library_dir_name_from_version
 
-from .app_version import validate_app_version_file
+from .app_version import AppVersion, validate_app_version_file
 from .ix_values import validate_ix_values, validate_renovate_finds_images
-from .json_schema_utils import VERSION_VALIDATION_SCHEMA
+from .parse import ParseError, parse
 from .utils import safe_yaml_load
 from .validate_migrations import validate_migration_config, validate_migration_file, get_migration_file_names
 from .validate_questions import validate_questions_yaml
@@ -27,10 +26,11 @@ WANTED_FILES_IN_ITEM_VERSION = {
 
 
 def validate_catalog_item_version_data(version_data: dict, schema: str, verrors: ValidationErrors) -> ValidationErrors:
+    # TrueNAS reads app_versions.json too, so unknown fields are allowed for older releases
     try:
-        json_schema_validate(version_data, VERSION_VALIDATION_SCHEMA)
-    except JsonValidationError as e:
-        verrors.add(schema, f'Invalid format specified for application versions: {e}')
+        parse(dict[str, AppVersion], version_data, strict=False)
+    except ParseError as e:
+        verrors.add(f'{schema}.{e.path}' if e.path else schema, e.message)
     return verrors
 
 
