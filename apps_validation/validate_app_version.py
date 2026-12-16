@@ -2,19 +2,16 @@ import os
 import pathlib
 import yaml
 
-from jsonschema import validate as json_schema_validate, ValidationError as JsonValidationError
-from semantic_version import Version
-
 from apps_exceptions import ValidationErrors
 from catalog_reader.app_utils import get_app_basic_details
 from catalog_reader.hash_utils import get_hash_of_directory
 from catalog_reader.names import get_base_library_dir_name_from_version
 from catalog_reader.questions_util import CUSTOM_PORTALS_KEY
 
-from .app_version import validate_app_version_file
+from .app_version import AppVersions, validate_app_version_file
 from .ix_values import validate_ix_values_schema
-from .json_schema_utils import VERSION_VALIDATION_SCHEMA
-from .utils import safe_yaml_load
+from .parse import ParseError, parse
+from .utils import check_version, safe_yaml_load
 from .validate_migrations import validate_migration_config, validate_migration_file, get_migration_file_names
 from .validate_questions import validate_questions_yaml
 from .validate_templates import validate_templates
@@ -28,10 +25,11 @@ WANTED_FILES_IN_ITEM_VERSION = {
 
 
 def validate_catalog_item_version_data(version_data: dict, schema: str, verrors: ValidationErrors) -> ValidationErrors:
+    # TrueNAS reads app_versions.json too, so unknown fields are allowed for older releases
     try:
-        json_schema_validate(version_data, VERSION_VALIDATION_SCHEMA)
-    except JsonValidationError as e:
-        verrors.add(schema, f'Invalid format specified for application versions: {e}')
+        parse(AppVersions, version_data, strict=False)
+    except ParseError as e:
+        verrors.add(f'{schema}.{e.path}' if e.path else schema, e.message)
     return verrors
 
 
@@ -43,13 +41,11 @@ def validate_catalog_item_version(
     version_name = version_name or os.path.basename(version_path)
     item_name = item_name or version_path.split('/')[-2]
     try:
-        Version(version_name)
-    except ValueError:
-        verrors.add(f'{schema}.name', f'{version_name!r} is not a valid version name.')
+        check_version(version_name)
+    except ValueError as e:
+        verrors.add(f'{schema}.name', f'{version_name!r} {e}')
 
-    files_diff = WANTED_FILES_IN_ITEM_VERSION ^ set(
-        f for f in os.listdir(version_path) if f in WANTED_FILES_IN_ITEM_VERSION
-    )
+    files_diff = WANTED_FILES_IN_ITEM_VERSION - set(os.listdir(version_path))
     if files_diff:
         verrors.add(f'{schema}.required_files', f'Missing {", ".join(files_diff)} required configuration files.')
 
