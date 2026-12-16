@@ -1,7 +1,7 @@
 import os
 
 from jsonschema import validate as json_schema_validate
-from semantic_version import Version
+from packaging.version import Version
 
 from apps_validation.utils import safe_yaml_load
 from .names import DEPRECATED_APPS_FILENAME, TO_KEEP_VERSIONS
