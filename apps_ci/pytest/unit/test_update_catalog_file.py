@@ -52,9 +52,6 @@ def mock_atomic_write(mocker):
                 'actual_budget': {
                     'versions': {
                         '1.0.1': {
-                            'name': 'chia',
-                            'categories': [],
-                            'app_readme': None,
                             'location': '/mnt/mypool/ix-applications/catalogs/'
                                         'github_com_truenas_charts_git_master/charts/chia',
                             'healthy': True,
@@ -63,12 +60,9 @@ def mock_atomic_write(mocker):
                             'required_features': [],
                             'version': '1.0.1',
                             'human_version': '1.15.12',
-                            'home': None,
                             'readme': None,
                             'changelog': None,
                             'last_update': '1200-20-00 00:00:00',
-                            'date_added': '2025-04-08',
-                            'maintainers': {},
                             'app_metadata': {
                                 'name': 'chia',
                                 'train': 'stable',
