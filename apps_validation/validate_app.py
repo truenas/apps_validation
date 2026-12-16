@@ -1,14 +1,22 @@
+import dataclasses
 import os
 import json
-
-from jsonschema import validate as json_schema_validate, ValidationError as JsonValidationError
 
 from apps_ci.names import CACHED_VERSION_FILE_NAME
 from apps_exceptions import ValidationErrors
 
-from .json_schema_utils import APP_ITEM_JSON_SCHEMA
+from .parse import ParseError, parse
 from .utils import safe_yaml_load
 from .validate_app_version import validate_catalog_item_version_data, validate_catalog_item_version
+
+
+@dataclasses.dataclass(frozen=True, slots=True, kw_only=True)
+class ItemConfig:
+    """item.yaml of an app"""
+    categories: list[str]
+    icon_url: str = ''
+    screenshots: list[str] = dataclasses.field(default_factory=list)
+    tags: list[str] = dataclasses.field(default_factory=list)
 
 
 def validate_catalog_item(catalog_item_path: str, schema: str, train_name: str, validate_versions: bool = True):
@@ -40,9 +48,9 @@ def validate_catalog_item(catalog_item_path: str, schema: str, train_name: str, 
             item_config = safe_yaml_load(f)
 
         try:
-            json_schema_validate(item_config, APP_ITEM_JSON_SCHEMA)
-        except JsonValidationError as e:
-            verrors.add(f'{schema}.item_config', f'Invalid format specified for item configuration: {e}')
+            parse(ItemConfig, item_config)
+        except ParseError as e:
+            verrors.add(f'{schema}.item_config.{e.path}' if e.path else f'{schema}.item_config', e.message)
 
     cached_version_file_path = os.path.join(catalog_item_path, CACHED_VERSION_FILE_NAME)
     if os.path.exists(cached_version_file_path):
