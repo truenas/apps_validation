@@ -6,12 +6,12 @@ import shutil
 from collections import defaultdict
 from collections.abc import Callable
 
-from jsonschema import validate as json_schema_validate, ValidationError as JsonValidationError
 from truenas_os_pyutils.io import atomic_write
 
 from apps_ci.names import CACHED_CATALOG_FILE_NAME, CACHED_VERSION_FILE_NAME
 from apps_exceptions import ValidationErrors
-from apps_validation.json_schema_utils import CATALOG_JSON_SCHEMA
+from apps_validation.catalog_json import parse_catalog
+from apps_validation.parse import ParseError
 from apps_validation.validate_app_version import validate_catalog_item_version_data
 from catalog_reader.catalog import retrieve_train_names, retrieve_trains_data, get_apps_in_trains
 from catalog_reader.dev_directory import (
@@ -59,13 +59,9 @@ def get_trains(location: str) -> tuple[dict, dict]:
 def validate_train_data(train_data):
     verrors = ValidationErrors()
     try:
-        json_schema_validate(train_data, CATALOG_JSON_SCHEMA)
-    except (json.JSONDecodeError, JsonValidationError) as e:
-        verrors.add(
-            'catalog_json',
-            f'Failed to validate contents of train data '
-            f'({".".join([str(p) for p in e.path])}): {e!r}'  # type: ignore[union-attr]
-        )
+        parse_catalog(train_data)
+    except ParseError as e:
+        verrors.add(f'catalog_json.{e.path}' if e.path else 'catalog_json', e.message)
     verrors.check()
 
 

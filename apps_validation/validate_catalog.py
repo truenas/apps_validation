@@ -2,13 +2,12 @@ import concurrent.futures
 import json
 import os
 
-from jsonschema import validate as json_schema_validate, ValidationError as JsonValidationError
-
 from apps_ci.names import CACHED_CATALOG_FILE_NAME
 from apps_exceptions import CatalogDoesNotExist, ValidationErrors
 from catalog_reader.train_utils import get_train_path
 
-from .json_schema_utils import CATALOG_JSON_SCHEMA
+from .catalog_json import parse_catalog
+from .parse import ParseError
 from .validate_app_rename_migrations import validate_migrations
 from .validate_app import validate_catalog_item
 from .validate_library import validate_base_libraries
@@ -32,13 +31,11 @@ def validate_catalog(catalog_path: str):
     else:
         try:
             with open(cached_catalog_file_path, 'r') as f:
-                json_schema_validate(json.loads(f.read()), CATALOG_JSON_SCHEMA)
-
-        except (json.JSONDecodeError, JsonValidationError) as e:
-            verrors.add(
-                'cached_catalog_file',
-                f'Failed to validate contents of {cached_catalog_file_path!r}: {e!r}'
-            )
+                parse_catalog(json.loads(f.read()))
+        except json.JSONDecodeError as e:
+            verrors.add('cached_catalog_file', f'{CACHED_CATALOG_FILE_NAME!r} is not a valid json file: {e}')
+        except ParseError as e:
+            verrors.add(f'cached_catalog_file.{e.path}' if e.path else 'cached_catalog_file', e.message)
 
     verrors.check()
 
