@@ -47,7 +47,6 @@ class BaseAttrs:
     title: str = ''
     show_if: list = dataclasses.field(default_factory=list)
     ref: list = dataclasses.field(default_factory=list, metadata={'key': '$ref'})
-    ui_ref: list = dataclasses.field(default_factory=list, metadata={'key': '$ui-ref'})
     editable: bool = True
     immutable: bool = False
     hidden: bool = False

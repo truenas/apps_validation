@@ -212,13 +212,6 @@ from apps_exceptions import ValidationErrors
             'type': 'string',
             '$ui-ref': []
         },
-        True
-    ),
-    (
-        {
-            'type': 'string',
-            '$ui-ref': {}
-        },
         False
     ),
     (

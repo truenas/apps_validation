@@ -25,7 +25,7 @@ class BaseSchema(metaclass=SchemaMeta):
     ATTRS: ClassVar[type[BaseAttrs]] = BaseAttrs
 
     def __init__(self, data=None):
-        self.required = self.null = self.show_if = self.ref = self.ui_ref = self.type =\
+        self.required = self.null = self.show_if = self.ref = self.type =\
             self.editable = self.hidden = self.default = self._schema_data = None
         self._skip_data_values = []
         if data:
