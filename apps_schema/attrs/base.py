@@ -1,9 +1,9 @@
-from jsonschema import validate as json_schema_validate, ValidationError as JsonValidationError
-
-from typing import Any, ClassVar
+from typing import ClassVar
 
 from apps_exceptions import ValidationErrors
+from apps_validation.parse import ParseError, parse
 
+from .attrs_params import BaseAttrs
 from .utils import ATTRIBUTES_SCHEMA
 
 
@@ -20,8 +20,9 @@ class SchemaMeta(type):
 
 class BaseSchema(metaclass=SchemaMeta):
 
-    DEFAULT_TYPE: ClassVar[str] = ''
     SCHEMA_NAME: ClassVar[str] = ''
+    # The keys this type accepts
+    ATTRS: ClassVar[type[BaseAttrs]] = BaseAttrs
 
     def __init__(self, include_subquestions_attrs=True, data=None):
         self.required = self.null = self.show_if = self.ref = self.ui_ref = self.type =\
@@ -53,9 +54,9 @@ class BaseSchema(metaclass=SchemaMeta):
 
         verrors = ValidationErrors()
         try:
-            json_schema_validate(self._schema_data, self.json_schema())
-        except JsonValidationError as e:
-            verrors.add(schema, f'Failed to validate schema: {e}')
+            parse(self.ATTRS, self._schema_data)
+        except ParseError as e:
+            verrors.add(f'{schema}.{e.path}' if e.path else schema, f'Failed to validate schema: {e.message}')
 
         verrors.check()
 
@@ -79,65 +80,3 @@ class BaseSchema(metaclass=SchemaMeta):
                 verrors.add(f'{schema}.default', 'Default value is not in enum list')
 
         verrors.check()
-
-    def json_schema(self):
-        schema: dict[str, Any] = {
-            'type': 'object',
-            'properties': {
-                'required': {
-                    'type': 'boolean',
-                },
-                'null': {
-                    'type': 'boolean',
-                },
-                'show_if': {
-                    'type': 'array',
-                },
-                '$ref': {
-                    'type': 'array',
-                },
-                '$ui-ref': {
-                    'type': 'array',
-                },
-                'subquestions': {
-                    'type': 'array',
-                },
-                'show_subquestions_if': {
-                    'type': ['string', 'integer', 'boolean', 'object', 'array', 'null'],
-                },
-                'type': {
-                    'type': 'string',
-                },
-                'editable': {
-                    'type': 'boolean',
-                },
-                'immutable': {
-                    'type': 'boolean',
-                },
-                'hidden': {
-                    'type': 'boolean',
-                },
-            },
-            'required': ['type'],
-            'dependentRequired': {
-                'show_subquestions_if': ['subquestions']
-            }
-        }
-        if self.DEFAULT_TYPE:
-            schema['properties']['default'] = {
-                'type': [self.DEFAULT_TYPE] + (['null'] if self.null else [])
-            }
-        if hasattr(self, 'enum'):
-            schema['properties']['enum'] = {
-                'type': 'array',
-                'items': {
-                    'type': 'object',
-                    'properties': {
-                        'value': {'type': [self.DEFAULT_TYPE] + (['null'] if self.null else [])},
-                        'description': {'type': ['string', 'null']},
-                    },
-                    'additionalProperties': False,
-                    'required': ['value', 'description']
-                },
-            }
-        return schema

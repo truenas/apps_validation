@@ -1,6 +1,7 @@
+from .attrs_params import BooleanAttrs
 from .base import BaseSchema
 
 
 class BooleanSchema(BaseSchema):
-    DEFAULT_TYPE = 'boolean'
+    ATTRS = BooleanAttrs
     SCHEMA_NAME = 'boolean'

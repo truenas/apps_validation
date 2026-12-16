@@ -1,8 +1,9 @@
+from .attrs_params import CronAttrs, DictAttrs
 from .base import BaseSchema
 
 
 class DictSchema(BaseSchema):
-    DEFAULT_TYPE = 'object'
+    ATTRS = DictAttrs
     SCHEMA_NAME = 'dict'
 
     def __init__(self, data):
@@ -16,16 +17,7 @@ class DictSchema(BaseSchema):
         super().initialize_values(data)
         self.attrs = [Variable(d) for d in (data.get('attrs') or [])]
 
-    def json_schema(self):
-        schema = super().json_schema()
-        schema['additionalProperties'] = bool(self.additional_attrs)
-        schema['properties']['attrs'] = {'type': 'array'}
-        schema['required'].append('attrs')
-        # We do not validate nested children and hence do not add it in the
-        # json schema as it makes it very complex to handle all the possibilities
-        return schema
-
 
 class CronSchema(BaseSchema):
-    DEFAULT_TYPE = 'object'
+    ATTRS = CronAttrs
     SCHEMA_NAME = 'cron'

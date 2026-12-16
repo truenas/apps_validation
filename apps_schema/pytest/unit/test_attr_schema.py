@@ -552,3 +552,45 @@ def test_schema_validation(schema, should_work):
         assert schema_object.get_schema_str(schema) == str(schema)+"."
 
 # FIXME: Port validate_question test as well
+
+
+@pytest.mark.parametrize('schema, error', [
+    ({'type': 'string', 'default': 'a', 'enum': [{'value': 'a', 'description': 'A'}]}, None),
+    ({'type': 'int', 'null': True, 'default': None}, None),
+    ({'type': 'text', 'max_length': 1024 * 1024, 'language': 'yaml'}, None),
+    ({'type': 'path', 'valid_chars': '^/.*'}, None),
+    ({'type': 'string', 'format': 'uri'}, 'format: Failed to validate schema: is not a known field'),
+    ({'type': 'boolean', 'min_length': 1}, 'min_length: Failed to validate schema: is not a known field'),
+    ({'type': 'int', 'default': '1'}, 'Failed to validate schema: default must be of type integer'),
+    ({'type': 'int', 'default': True}, 'Failed to validate schema: default must be of type integer'),
+    ({'type': 'int', 'default': None}, 'Failed to validate schema: default must be of type integer'),
+    (
+        {'type': 'string', 'null': True, 'enum': [{'value': 1, 'description': 'One'}]},
+        'Failed to validate schema: enum.0.value must be of type string or null',
+    ),
+    (
+        {'type': 'string', 'enum': [{'value': 'a'}]},
+        'enum.0.description: Failed to validate schema: is required',
+    ),
+    ({'type': 'text', 'max_length': 10}, 'Failed to validate schema: max_length of a text must be 1048576'),
+    (
+        {'type': 'text', 'language': 'xml'},
+        "language: Failed to validate schema: must be one of 'yaml', 'json', 'toml', 'text'",
+    ),
+    (
+        {'type': 'boolean', 'show_subquestions_if': True},
+        'Failed to validate schema: subquestions must be specified with show_subquestions_if',
+    ),
+    ({'type': 'list'}, 'items: Failed to validate schema: is required'),
+    (
+        {'type': 'dict', 'attrs': [], 'additional_attrs': 'yes'},
+        'additional_attrs: Failed to validate schema: must be of type boolean',
+    ),
+])
+def test_schema_validation_errors(schema, error):
+    errors = []
+    try:
+        get_schema(schema).validate('schema')
+    except ValidationErrors as ve:
+        errors = [f'{attr.removeprefix("schema").removeprefix(".")}: {msg}'.removeprefix(': ') for attr, msg, _ in ve]
+    assert errors == ([error] if error else [])

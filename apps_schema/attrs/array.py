@@ -1,9 +1,10 @@
+from .attrs_params import ListAttrs
 from .base import BaseSchema
 
 
 class ListSchema(BaseSchema):
 
-    DEFAULT_TYPE = 'array'
+    ATTRS = ListAttrs
     SCHEMA_NAME = 'list'
 
     def __init__(self, data):
@@ -15,9 +16,3 @@ class ListSchema(BaseSchema):
         from apps_schema.variable import Variable
         super().initialize_values(data)
         self.items = [Variable(d) for d in (data.get('items') or [])]
-
-    def json_schema(self):
-        schema = super().json_schema()
-        schema['properties']['items'] = {'type': 'array'}
-        schema['required'].append('items')
-        return schema
