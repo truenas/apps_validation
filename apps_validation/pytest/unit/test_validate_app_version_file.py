@@ -121,7 +121,6 @@ def app_version(**changes):
         'human_version': '1.0.0_1.0.4',
         'version': '1.0.4',
         'app_metadata': app_metadata,
-        'chart_metadata': app_metadata,
         'schema': {
             'groups': [{'name': 'Storj', 'description': 'Storj'}],
             'questions': [],
@@ -137,6 +136,8 @@ def app_version(**changes):
         ({'1.0.4': app_version()}, None),
         # TrueNAS reads this file, so a field added later must not break older releases
         ({'1.0.4': app_version(new_field=1)}, None),
+        # Files published before chart_metadata was dropped
+        ({'1.0.4': app_version(chart_metadata={'name': 'storj'})}, None),
         (
             {'1.0.4': app_version(healthy='yes')},
             'storj.1.0.4.healthy: must be of type boolean',

@@ -135,7 +135,6 @@ class AppVersion:
     schema: VersionSchema
     readme: str | None
     changelog: str | None
-    chart_metadata: AppMetadata | None = None
 
 
 # Version -> its details

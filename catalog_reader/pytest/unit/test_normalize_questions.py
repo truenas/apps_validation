@@ -10,7 +10,6 @@ VERSION_DATA = {
         'normalize/ixVolume',
         'validations/lockedHostPath',
     },
-    'chart_metadata': {},
     'schema': {
         'variable': 'hostNetwork',
         'label': 'Host Network',
