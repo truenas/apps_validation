@@ -25,3 +25,10 @@ def validate_key_value_types(data_to_check, mapping, verrors, schema):
             verrors.add(f'{schema}.{key}', f'Missing required {key!r} key.')
         elif key in data_to_check and not isinstance(data_to_check[key], value_type):
             verrors.add(f'{schema}.{key}', f'{key!r} value should be a {value_type.__name__!r}')
+
+
+def check_version(value: str) -> None:
+    # Every catalog version is a plain 1.2.3, TrueNAS sorts versions by parsing them
+    parts = value.split('.')
+    if len(parts) != 3 or not all(part.isdigit() for part in parts):
+        raise ValueError('must be a version (1.2.3)')

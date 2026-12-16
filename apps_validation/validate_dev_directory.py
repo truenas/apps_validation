@@ -1,8 +1,6 @@
 import os
 import yaml
 
-from jsonschema import ValidationError as JsonValidationError
-
 from apps_exceptions import ValidationErrors
 from catalog_reader.dev_directory import (
     get_app_version, get_ci_development_directory, get_to_keep_versions, REQUIRED_METADATA_FILES,
@@ -12,6 +10,7 @@ from catalog_reader.names import TO_KEEP_VERSIONS
 from catalog_reader.train_utils import get_train_path
 
 from .app_version import validate_app_version_file
+from .parse import ParseError
 from .validate_app_version import validate_catalog_item_version
 from .validate_deprecated_apps_file import validate_deprecated_apps
 from .validate_library import validate_base_libraries
@@ -45,12 +44,12 @@ def validate_train(catalog_path: str, train_path: str, schema: str, to_check_app
             continue
 
         app_path = os.path.join(train_path, app_name)
+        published_train_app_path = os.path.join(get_train_path(catalog_path), train_name, app_name)
         try:
-            validate_app(app_path, f'{schema}.{app_name}', train_name)
+            validate_app(app_path, f'{schema}.{app_name}', train_name, published_train_app_path)
         except ValidationErrors as ve:
             verrors.extend(ve)
         else:
-            published_train_app_path = os.path.join(get_train_path(catalog_path), train_name, app_name)
             if not os.path.exists(published_train_app_path):
                 # The application is new and we are good
                 continue
@@ -64,12 +63,15 @@ def validate_train(catalog_path: str, train_path: str, schema: str, to_check_app
         verrors.check()
 
 
-def validate_app(app_dir_path: str, schema: str, train_name: str) -> None:
+def validate_app(app_dir_path: str, schema: str, train_name: str, published_app_path: str) -> None:
     app_name = os.path.basename(app_dir_path)
     chart_version_path = os.path.join(app_dir_path, 'app.yaml')
     verrors = validate_app_version_file(ValidationErrors(), chart_version_path, schema, app_name)
-    validate_keep_versions(app_dir_path, app_name, verrors)
     validate_deprecated_apps(app_dir_path, schema, verrors)
+    verrors.check()
+
+    # Needs a valid app.yaml for the current version
+    validate_keep_versions(app_dir_path, schema, get_app_version(app_dir_path), published_app_path, verrors)
     verrors.check()
 
     validate_catalog_item_version(
@@ -88,13 +90,22 @@ def validate_app(app_dir_path: str, schema: str, train_name: str) -> None:
     verrors.check()
 
 
-def validate_keep_versions(app_dir_path: str, schema: str, verrors: ValidationErrors):
+def validate_keep_versions(
+    app_dir_path: str, schema: str, current_version: str, published_app_path: str, verrors: ValidationErrors,
+):
+    """
+    Publishing deletes every published version of the app that is not listed here, a listed version that is not
+    published (and is not the version being published now) would be silently ignored.
+    """
     try:
-        get_to_keep_versions(app_dir_path)
+        to_keep_versions = get_to_keep_versions(app_dir_path)
     except yaml.YAMLError:
-        verrors.add(f'{schema}.to_keep_versions', 'Invalid yaml format')
-    except JsonValidationError:
-        verrors.add(
-            f'{schema}.to_keep_versions.yaml',
-            f'Invalid json schema {TO_KEEP_VERSIONS} must contain list of required versions'
-        )
+        verrors.add(f'{schema}.{TO_KEEP_VERSIONS}', 'Invalid yaml format')
+        return
+    except ParseError as e:
+        verrors.add(f'{schema}.{TO_KEEP_VERSIONS}.{e.path}' if e.path else f'{schema}.{TO_KEEP_VERSIONS}', e.message)
+        return
+
+    for index, version in enumerate(to_keep_versions):
+        if version != current_version and not os.path.isdir(os.path.join(published_app_path, version)):
+            verrors.add(f'{schema}.{TO_KEEP_VERSIONS}.{index}', f'Version {version} is not published')
