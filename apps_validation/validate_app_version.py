@@ -9,10 +9,9 @@ from apps_exceptions import ValidationErrors
 from catalog_reader.app_utils import get_app_basic_details
 from catalog_reader.hash_utils import get_hash_of_directory
 from catalog_reader.names import get_base_library_dir_name_from_version
-from catalog_reader.questions_util import CUSTOM_PORTALS_KEY
 
 from .app_version import validate_app_version_file
-from .ix_values import validate_ix_values_schema
+from .ix_values import validate_ix_values, validate_renovate_finds_images
 from .json_schema_utils import VERSION_VALIDATION_SCHEMA
 from .utils import safe_yaml_load
 from .validate_migrations import validate_migration_config, validate_migration_file, get_migration_file_names
@@ -106,14 +105,12 @@ def validate_catalog_item_version(
 
     validate_templates(version_path, f'{schema}.templates', verrors)
 
-    # FIXME: values.yaml is probably not needed here
-    for values_file in ['ix_values.yaml'] + (['values.yaml'] if validate_values else []):
-        values_path = os.path.join(version_path, values_file)
-        if os.path.exists(values_path):
-            try:
-                validate_ix_values_yaml(values_path, f'{schema}.values_configuration')
-            except ValidationErrors as v:
-                verrors.extend(v)
+    ix_values_path = os.path.join(version_path, 'ix_values.yaml')
+    if os.path.exists(ix_values_path):
+        try:
+            validate_ix_values_yaml(ix_values_path, f'{schema}.values_configuration')
+        except ValidationErrors as v:
+            verrors.extend(v)
 
     # validate_app_migrations(verrors, version_path, f'{schema}.app_migrations')
     # FIXME: Add validation for app migrations
@@ -125,21 +122,13 @@ def validate_ix_values_yaml(ix_values_yaml_path: str, schema: str):
     verrors = ValidationErrors()
 
     with open(ix_values_yaml_path, 'r') as f:
-        try:
-            ix_values = safe_yaml_load(f)
-        except yaml.YAMLError:
-            verrors.add(schema, 'Must be a valid yaml file')
+        raw = f.read()
 
-        verrors.check()
-
-    if isinstance(ix_values, dict):
-        portals = ix_values.get(CUSTOM_PORTALS_KEY)
-        if portals:
-            try:
-                validate_ix_values_schema(schema, portals)
-            except ValidationErrors as ve:
-                verrors.extend(ve)
-    else:
-        verrors.add(schema, 'Must be a dictionary')
+    try:
+        ix_values = safe_yaml_load(raw)
+    except yaml.YAMLError:
+        verrors.add(schema, 'Must be a valid yaml file')
 
     verrors.check()
+
+    validate_renovate_finds_images(schema, validate_ix_values(schema, ix_values), raw)
