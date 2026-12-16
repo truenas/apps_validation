@@ -198,7 +198,8 @@ def get_app_version_details(
         version_data.update({
             'human_version': get_human_version(app_metadata['app_version'], app_metadata['version']),
             'version': app_metadata['version'],
-            'chart_metadata': app_metadata,
+            # TrueNAS 24.10 reads min/max_scale_version from here, later releases read app_metadata
+            'chart_metadata': {'annotations': app_metadata.get('annotations', {})},
         })
 
     return version_data
