@@ -9,7 +9,7 @@ class ListSchema(BaseSchema):
 
     def __init__(self, data):
         self.items = []
-        super().__init__(False, data=data)
+        super().__init__(data=data)
         self._skip_data_values = ['items']
 
     def initialize_values(self, data):

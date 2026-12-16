@@ -108,7 +108,6 @@ def validate_question(
     variable_type = schema_data['type']
 
     for condition, key, schema_str in (
-        (variable_type != 'list', 'subquestions', f'{schema}.schema.subquestions'),
         (variable_type == 'list', 'items', f'{schema}.schema.items'),
         (variable_type == 'dict', 'attrs', f'{schema}.schema.attrs'),
     ):
@@ -131,14 +130,5 @@ def validate_variable_uniqueness(data: dict, schema: str, verrors: ValidationErr
             )
         else:
             variables.append(question['variable'])
-            sub_questions = question.get('subquestions') or []
-            for sub_index, sub_question in enumerate(sub_questions):
-                if sub_question['variable'] in variables:
-                    verrors.add(
-                        f'{schema}.{index}.subquestions.{sub_index}',
-                        f'Variable name {sub_question["variable"]!r} has been used again which is not allowed'
-                    )
-                else:
-                    variables.append(sub_question['variable'])
 
     verrors.check()

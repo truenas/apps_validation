@@ -48,16 +48,11 @@ class BaseAttrs:
     show_if: list = dataclasses.field(default_factory=list)
     ref: list = dataclasses.field(default_factory=list, metadata={'key': '$ref'})
     ui_ref: list = dataclasses.field(default_factory=list, metadata={'key': '$ui-ref'})
-    subquestions: list = NOT_SET
-    show_subquestions_if: Any = NOT_SET
     editable: bool = True
     immutable: bool = False
     hidden: bool = False
 
     def __post_init__(self):
-        if self.show_subquestions_if is not NOT_SET and self.subquestions is NOT_SET:
-            raise ValueError('subquestions must be specified with show_subquestions_if')
-
         if self.default is not NOT_SET:
             self.check_value_type('default', self.default)
 

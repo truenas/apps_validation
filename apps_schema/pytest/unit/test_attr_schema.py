@@ -191,65 +191,21 @@ from apps_exceptions import ValidationErrors
         },
         True
     ),
+    # Dropped in TrueNAS 25.10
     (
         {
             'type': 'string',
             'subquestions': []
-        },
-        True
-    ),
-    (
-        {
-            'type': 'string',
-            'subquestions': {}
         },
         False
     ),
     (
         {
             'type': 'string',
-            'show_subquestions_if': None
-        }, False
-    ),
-    (
-        {
-            'type': 'string',
-            'show_subquestions_if': None,
+            'show_subquestions_if': True,
             'subquestions': []
         },
-        True
-    ),
-    (
-        {
-            'type': 'string',
-            'show_subquestions_if': 1,
-            'subquestions': []
-        },
-        True
-    ),
-    (
-        {
-            'type': 'string',
-            'show_subquestions_if': 'test',
-            'subquestions': []
-        },
-        True
-    ),
-    (
-        {
-            'type': 'string',
-            'show_subquestions_if': {},
-            'subquestions': []
-        },
-        True
-    ),
-    (
-        {
-            'type': 'string',
-            'show_subquestions_if': [],
-            'subquestions': []
-        },
-        True
+        False
     ),
     (
         {
@@ -577,10 +533,7 @@ def test_schema_validation(schema, should_work):
         {'type': 'text', 'language': 'xml'},
         "language: Failed to validate schema: must be one of 'yaml', 'json', 'toml', 'text'",
     ),
-    (
-        {'type': 'boolean', 'show_subquestions_if': True},
-        'Failed to validate schema: subquestions must be specified with show_subquestions_if',
-    ),
+    ({'type': 'boolean', 'subquestions': []}, 'subquestions: Failed to validate schema: is not a known field'),
     ({'type': 'list'}, 'items: Failed to validate schema: is required'),
     (
         {'type': 'dict', 'attrs': [], 'additional_attrs': 'yes'},

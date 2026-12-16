@@ -24,12 +24,10 @@ class BaseSchema(metaclass=SchemaMeta):
     # The keys this type accepts
     ATTRS: ClassVar[type[BaseAttrs]] = BaseAttrs
 
-    def __init__(self, include_subquestions_attrs=True, data=None):
+    def __init__(self, data=None):
         self.required = self.null = self.show_if = self.ref = self.ui_ref = self.type =\
             self.editable = self.hidden = self.default = self._schema_data = None
         self._skip_data_values = []
-        if include_subquestions_attrs:
-            self.subquestions = self.show_subquestions_if = None
         if data:
             self.initialize_values(data)
 
