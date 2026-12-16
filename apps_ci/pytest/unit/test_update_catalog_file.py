@@ -22,7 +22,7 @@ def mock_atomic_write(mocker):
                     'healthy_error': None,
                     'last_update': '2024-10-01 14:30:00',
                     'date_added': '2025-04-08',
-                    'recommended': [],
+                    'recommended': False,
                     'latest_version': '1.2.0',
                     'latest_app_version': '1.2.0',
                     'latest_human_version': 'One point two',
@@ -110,7 +110,7 @@ def mock_atomic_write(mocker):
                     'healthy_error': None,
                     'last_update': '2024-10-01 14:30:00',
                     'date_added': '2025-04-08',
-                    'recommended': [],
+                    'recommended': False,
                 },
             }
         },
