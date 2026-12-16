@@ -1,3 +1,4 @@
+import datetime
 import yaml
 
 from typing import IO, Any
@@ -13,6 +14,13 @@ def safe_yaml_load(stream: str | IO[str]) -> Any:
     parsing can cause GIL contention and starve the asyncio event loop.
     """
     return yaml.load(stream, Loader=yaml.CSafeLoader)
+
+
+def check_date(value: str) -> None:
+    try:
+        datetime.datetime.strptime(value, '%Y-%m-%d')
+    except ValueError:
+        raise ValueError('must be a date (YYYY-MM-DD)') from None
 
 
 def validate_key_value_types(data_to_check, mapping, verrors, schema):
