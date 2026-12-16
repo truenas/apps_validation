@@ -135,8 +135,8 @@ def app_version(**changes):
     'version_data, error',
     [
         ({'1.0.4': app_version()}, None),
-        # TrueNAS reads this file, so a field added later must not break older releases
-        ({'1.0.4': app_version(new_field=1)}, None),
+        # Only CI parses this file, TrueNAS reads it without validating
+        ({'1.0.4': app_version(new_field=1)}, 'storj.1.0.4.new_field: is not a known field'),
         (
             {'1.0.4': app_version(healthy='yes')},
             'storj.1.0.4.healthy: must be of type boolean',

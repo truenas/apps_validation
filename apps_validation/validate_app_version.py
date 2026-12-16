@@ -25,9 +25,8 @@ WANTED_FILES_IN_ITEM_VERSION = {
 
 
 def validate_catalog_item_version_data(version_data: dict, schema: str, verrors: ValidationErrors) -> ValidationErrors:
-    # TrueNAS reads app_versions.json too, so unknown fields are allowed for older releases
     try:
-        parse(AppVersions, version_data, strict=False)
+        parse(AppVersions, version_data)
     except ParseError as e:
         verrors.add(f'{schema}.{e.path}' if e.path else schema, e.message)
     return verrors
