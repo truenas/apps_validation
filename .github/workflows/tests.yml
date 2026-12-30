@@ -13,12 +13,12 @@ jobs:
 
     steps:
       - name: Checkout Code
-        uses: actions/checkout@v3
+        uses: actions/checkout@v7
 
       - name: Install dependencies
         run: |
-          apt install python3-pytest-mock -y
-          pip install --break-system-packages --ignore-installed .
+          apt-get install -y python3-pytest-mock
+          pip install --break-system-packages --ignore-installed --root-user-action=ignore --no-cache-dir .
 
       - name: Run Tests
         run: |
