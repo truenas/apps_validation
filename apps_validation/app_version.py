@@ -104,7 +104,6 @@ class VersionSchema:
     groups: list[Group]
     # Copied from questions.yaml, which CI checks in full with apps_schema
     questions: list[dict[str, Any]]
-    portals: dict[str, Any] = dataclasses.field(default_factory=dict)
 
 
 @dataclasses.dataclass(frozen=True, slots=True, kw_only=True)
