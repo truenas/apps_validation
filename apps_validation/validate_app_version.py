@@ -143,7 +143,6 @@ def validate_ix_values_yaml(ix_values_yaml_path: str, schema: str):
         ix_values = safe_yaml_load(raw)
     except yaml.YAMLError:
         verrors.add(schema, "Must be a valid yaml file")
-
-    verrors.check()
+        raise verrors from None
 
     validate_renovate_finds_images(schema, validate_ix_values(schema, ix_values), raw)

@@ -55,8 +55,7 @@ def validate_migration_config(migration_yaml_path: str, schema: str):
             data = safe_yaml_load(f)
         except yaml.YAMLError:
             verrors.add(f"{schema}.yaml_file", "Must be a valid YAML file")
-
-    verrors.check()
+            raise verrors from None
 
     try:
         parse(AppMigrations, data, strict=False)

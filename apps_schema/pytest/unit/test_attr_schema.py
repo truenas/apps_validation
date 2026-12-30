@@ -90,6 +90,7 @@ def test_schema_validation(schema, should_work):
             with pytest.raises(ValidationErrors):
                 schema_object.validate("")
     else:
+        assert schema_object is not None
         assert schema_object.validate("", schema) is None
         assert schema_object.get_schema_str(schema) == str(schema) + "."
 
@@ -132,8 +133,10 @@ def test_schema_validation(schema, should_work):
 )
 def test_schema_validation_errors(schema, error):
     errors = []
+    schema_object = get_schema(schema)
+    assert schema_object is not None
     try:
-        get_schema(schema).validate("schema")
+        schema_object.validate("schema")
     except ValidationErrors as ve:
         errors = [f"{attr.removeprefix('schema').removeprefix('.')}: {msg}".removeprefix(": ") for attr, msg, _ in ve]
     assert errors == ([error] if error else [])
