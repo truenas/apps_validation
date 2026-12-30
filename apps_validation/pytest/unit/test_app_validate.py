@@ -33,15 +33,6 @@ def test_validate_train_path(train_path, should_work):
           - name: "Machinaris Configuration"
             description: "Configure timezone for machinaris"
 
-        portals:
-          web_portal:
-            protocols:
-              - "http"
-            host:
-              - "$node_ip"
-            ports:
-              - "$variable-machinaris_ui_port"
-
         questions:
           - variable: timezone
             label: "Configure timezone"
@@ -56,55 +47,6 @@ def test_validate_train_path(train_path, should_work):
           - name: "Machinaris Configuration"
             description: "Configure timezone for machinaris"
 
-        portals
-          web_portal:
-            protocols:
-              - "http"
-            host:
-              - "$node_ip"
-            ports:
-              - "$variable-machinaris_ui_port"
-
-        questions:
-          - variable: timezone
-            label: "Configure timezone"
-            group: "Machinaris Configuration"
-            description: "Configure timezone for machinaris"
-        ''',
-        False
-    ),
-    (
-        '''
-        groups:
-          - name: "Machinaris Configuration"
-            description: "Configure timezone for machinaris"
-
-        portals:
-          web_portal:
-            - protocols:
-            - host:
-            - ports:
-
-        questions:
-          - variable: timezone
-            label: "Configure timezone"
-            group: "Machinaris Configuration"
-            description: "Configure timezone for machinaris"
-        ''',
-        False
-    ),
-    (
-        '''
-        groups:
-          - name: "Machinaris Configuration"
-            description: "Configure timezone for machinaris"
-
-        portals:
-          123:
-            - protocols:
-            - host:
-            - ports:
-
         questions:
           - variable: timezone
             label: "Configure timezone"
@@ -118,15 +60,6 @@ def test_validate_train_path(train_path, should_work):
         groups:
           - name
 
-        portals:
-          web_portal:
-            protocols:
-              - "http"
-            host:
-              - "$node_ip"
-            ports:
-              - "$variable-machinaris_ui_port"
-
         questions:
           - variable: timezone
             label: "Configure timezone"
@@ -138,7 +71,6 @@ def test_validate_train_path(train_path, should_work):
     (
         '''
         - groups: ""
-        - portals: ""
         - questions: ""
         ''',
         False
@@ -149,46 +81,6 @@ def test_validate_train_path(train_path, should_work):
           - name: "Machinaris Configuration"
             description: "Configure timezone for machinaris"
 
-        portals:
-          web_portal:
-            protocols:
-              - "http"
-            host:
-              - "$node_ip"
-            ports:
-              - "$variable-machinaris_ui_port"
-
-        questions:
-          - variable: timezone
-            label: "Configure timezone"
-            group: "Invalid group"
-            description: "Configure timezone for machinaris"
-        ''',
-        False
-    ),
-    (
-        '''
-        enableIXPortals: true
-        groups:
-          - name: "Machinaris Configuration"
-            description: "Configure timezone for machinaris"
-
-        questions:
-          - variable: timezone
-            label: "Configure timezone"
-            group: "Invalid group"
-            description: "Configure timezone for machinaris"
-        ''',
-        False
-    ),
-    (
-        '''
-        enableIXPortals: true
-        iXPortalsGroupName: 'Plex Configuration'
-        groups:
-          - name: "Machinaris Configuration"
-            description: "Configure timezone for machinaris"
-
         questions:
           - variable: timezone
             label: "Configure timezone"
@@ -212,22 +104,6 @@ def test_validate_train_path(train_path, should_work):
         ''',
         False
     ),
-    (
-        '''
-        enableIXPortals: true
-        iXPortalsGroupName: 'Machinaris Configuration'
-        groups:
-          - name: "Machinaris Configuration"
-            description: "Configure timezone for machinaris"
-
-        questions:
-          - variable: timezone
-            label: "Configure timezone"
-            group: "Machinaris Configuration"
-            description: "Configure timezone for machinaris"
-        ''',
-        True
-    )
 ])
 def test_validate_question_yaml(mocker, test_yaml, should_work):
     mock_file = mocker.mock_open(read_data=test_yaml)
