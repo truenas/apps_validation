@@ -250,6 +250,7 @@ def test_validate_question_yaml(mocker, test_yaml, should_work):
     mock_file = mocker.mock_open(read_data=test_yaml)
     mocker.patch('builtins.open', mock_file)
     mocker.patch('apps_validation.validate_questions.validate_question', return_value=None)
+    mocker.patch('apps_validation.validate_questions.validate_show_if', return_value=None)
 
     if should_work:
         assert validate_questions_yaml(test_yaml, 'test_schema') is None

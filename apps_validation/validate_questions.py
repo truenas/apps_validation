@@ -7,6 +7,9 @@ from catalog_reader.questions_util import CUSTOM_PORTALS_KEY
 
 from .utils import safe_yaml_load, validate_key_value_types
 
+# The only operators the UI supports
+SHOW_IF_OPERATORS = ('=', '!=')
+
 
 def validate_questions_yaml(questions_yaml_path: str, schema: str):
     verrors = ValidationErrors()
@@ -74,6 +77,32 @@ def validate_questions_yaml(questions_yaml_path: str, schema: str):
             )
 
     verrors.check()
+
+    validate_show_if(questions_config['questions'], f'{schema}.questions', verrors)
+
+    verrors.check()
+
+
+def validate_show_if(questions: list[dict], schema: str, verrors: ValidationErrors):
+    """`questions` are siblings, a `show_if` can only read the value of a sibling"""
+    for index, question in enumerate(questions):
+        question_schema = question['schema']
+        siblings = [q['variable'] for q in questions if q is not question]
+
+        for condition_index, condition in enumerate(question_schema.get('show_if', [])):
+            error_schema = f'{schema}.{index}.schema.show_if.{condition_index}'
+            if not isinstance(condition, list) or len(condition) != 3:
+                verrors.add(error_schema, 'Must be a list of [variable, operator, value]')
+                continue
+
+            variable, operator, _ = condition
+            if variable not in siblings:
+                verrors.add(error_schema, f'Variable {variable!r} is not a sibling of {question["variable"]!r}')
+            if operator not in SHOW_IF_OPERATORS:
+                verrors.add(error_schema, f'Operator {operator!r} must be one of {", ".join(SHOW_IF_OPERATORS)}')
+
+        for key in ('attrs', 'items'):
+            validate_show_if(question_schema.get(key, []), f'{schema}.{index}.schema.{key}', verrors)
 
 
 def validate_question(
