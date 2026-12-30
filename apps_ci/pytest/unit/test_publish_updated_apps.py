@@ -60,6 +60,22 @@ def test_publish_builds_libraries(catalog):
     assert (catalog / "trains/stable/test_app/item.yaml").is_file()
 
 
+def test_publish_skips_test_values(catalog):
+    app = make_app(catalog)
+    write_file(app / "templates/test_values/basic-values.yaml")
+    # Only the app's own test values are skipped
+    write_file(app / "migrations/test_values/data.yaml")
+
+    publish_updated_apps(str(catalog))
+
+    assert published_files(catalog) == {
+        "app.yaml",
+        "migrations/test_values/data.yaml",
+        "templates/docker-compose.yaml",
+        "templates/library/base_v2_0_0/render.py",
+    }
+
+
 def test_publish_removes_older_versions(catalog):
     make_app(catalog)
     write_file(catalog / "trains/stable/test_app/1.0.0/app.yaml")

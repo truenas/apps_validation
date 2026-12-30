@@ -51,6 +51,7 @@ def validate_catalog_item_version(
     item_name: str | None = None,
     validate_values: bool = False,
     train_name: str | None = None,
+    require_test_values: bool = False,
 ):
     verrors = ValidationErrors()
     version_name = version_name or os.path.basename(version_path)
@@ -118,7 +119,7 @@ def validate_catalog_item_version(
         except ValidationErrors as v:
             verrors.extend(v)
 
-    validate_templates(version_path, f"{schema}.templates", verrors)
+    validate_templates(version_path, f"{schema}.templates", verrors, require_test_values)
 
     ix_values_path = os.path.join(version_path, "ix_values.yaml")
     if os.path.exists(ix_values_path):

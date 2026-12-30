@@ -83,6 +83,7 @@ def validate_app(app_dir_path: str, schema: str, train_name: str, published_app_
         app_name,
         True,
         train_name=train_name,
+        require_test_values=True,
     )
 
     required_files = set(REQUIRED_METADATA_FILES)

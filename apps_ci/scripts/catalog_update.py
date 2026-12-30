@@ -11,6 +11,7 @@ from truenas_os_pyutils.io import atomic_write
 from apps_ci.names import CACHED_CATALOG_FILE_NAME, CACHED_VERSION_FILE_NAME
 from apps_exceptions import ValidationErrors
 from apps_validation.catalog_json import parse_catalog
+from apps_validation.names import get_test_values_dir_path
 from apps_validation.parse import ParseError
 from apps_validation.validate_app_version import validate_catalog_item_version_data
 from catalog_reader.catalog import get_apps_in_trains, retrieve_train_names, retrieve_trains_data
@@ -100,14 +101,16 @@ def get_apps_to_publish(catalog_path: str) -> dict:
     return to_publish_apps
 
 
-def ignore_app_library_source(dev_app_path: str) -> Callable[[str, list[str]], list[str]]:
+def ignore_dev_files(dev_app_path: str) -> Callable[[str, list[str]], list[str]]:
     """
-    Skip the app's lib/ directory when copying the app to the trains.
-    copy_app_libraries publishes its contents under templates/library/<train>/<app>/v<version> instead.
+    Skip what only the dev directory needs when copying the app to the trains: its lib/ directory, which
+    copy_app_libraries publishes under templates/library/<train>/<app>/v<version> instead, and the test values CI
+    renders the app with. No TrueNAS release reads the test values.
     """
+    dev_paths = {os.path.join(dev_app_path, APP_LIBRARY_SOURCE_DIR), get_test_values_dir_path(dev_app_path)}
 
     def ignore(directory: str, names: list[str]) -> list[str]:
-        return [APP_LIBRARY_SOURCE_DIR] if directory == dev_app_path and APP_LIBRARY_SOURCE_DIR in names else []
+        return [name for name in names if os.path.join(directory, name) in dev_paths]
 
     return ignore
 
@@ -134,7 +137,7 @@ def publish_updated_apps(catalog_path: str) -> None:
             publish_item_yaml_path = os.path.join(publish_app_path, "item.yaml")
 
             shutil.copy(dev_item_yaml_path, publish_item_yaml_path)
-            shutil.copytree(dev_app_path, publish_app_version_path, ignore=ignore_app_library_source(dev_app_path))
+            shutil.copytree(dev_app_path, publish_app_version_path, ignore=ignore_dev_files(dev_app_path))
             # Replaces any library copies the dev directory has with ones built from the catalog library and lib/
             copy_app_libraries(catalog_path, dev_app_path, publish_app_version_path)
 

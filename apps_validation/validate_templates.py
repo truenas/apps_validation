@@ -16,7 +16,9 @@ RE_APP_VERSION = re.compile(r"^v\d+_\d+_\d+$")
 RE_BASE_LIB_VERSION = re.compile(r"^base_v\d+_\d+_\d+$")
 
 
-def validate_templates(app_path: str, schema: str, verrors: ValidationErrors) -> None:
+def validate_templates(
+    app_path: str, schema: str, verrors: ValidationErrors, require_test_values: bool = False
+) -> None:
     templates_dir = pathlib.Path(os.path.join(app_path, "templates"))
     if not templates_dir.exists():
         verrors.add(schema, "Templates directory does not exist")
@@ -41,17 +43,22 @@ def validate_templates(app_path: str, schema: str, verrors: ValidationErrors) ->
         if not found_compose_file:
             verrors.add(schema, "No template files found in templates directory")
         else:
-            validate_template_rendering(app_path, schema, verrors)
+            validate_template_rendering(app_path, schema, verrors, require_test_values)
 
     verrors.check()
 
 
-def validate_template_rendering(app_path: str, schema: str, verrors: ValidationErrors) -> None:
+def validate_template_rendering(
+    app_path: str, schema: str, verrors: ValidationErrors, require_test_values: bool = False
+) -> None:
     test_values_files = []
     if not pathlib.Path(get_test_values_dir_path(app_path)).exists():
-        verrors.add(
-            f"{schema}.test_values", f"Test values directory does not exist at {get_test_values_dir_path(app_path)!r}"
-        )
+        # Apps are published without their test values, only the dev directory has to have them
+        if require_test_values:
+            verrors.add(
+                f"{schema}.test_values",
+                f"Test values directory does not exist at {get_test_values_dir_path(app_path)!r}",
+            )
 
     elif not (test_values_files := get_test_values_from_test_dir(app_path)):
         verrors.add(f"{schema}.test_values", "No test values files found")
