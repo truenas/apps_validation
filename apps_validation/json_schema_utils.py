@@ -1,23 +1,3 @@
-APP_ITEM_JSON_SCHEMA = {
-    'type': 'object',
-    'properties': {
-        'categories': {
-            'type': 'array',
-            'items': {'type': 'string'},
-        },
-        'tags': {
-            'type': 'array',
-            'items': {'type': 'string'},
-        },
-        'screenshots': {
-            'type': 'array',
-            'items': {'type': 'string'},
-        },
-        'icon_url': {'type': 'string'},
-    },
-    'required': ['categories'],
-}
-
 APP_CAPABILITIES_SCHEMA = {
     'type': 'array',
     'items': {
@@ -146,41 +126,6 @@ APP_METADATA_JSON_SCHEMA = {
         'required': ['lib_version_hash'],
     },
 }
-APP_MIGRATION_SCHEMA = {
-    'type': 'array',
-    'items': {
-        'type': 'object',
-        'properties': {
-            'app_name': {'type': 'string'},
-            'action': {'type': 'string', 'enum': ['move']},
-        },
-        'required': [
-            'app_name',
-            'action'
-        ],
-        'allOf': [
-            {
-                'if': {
-                    'properties': {
-                        'action': {
-                            'const': 'move',
-                        },
-                    },
-                },
-                'then': {
-                    'properties': {
-                        'old_train': {'type': 'string'},
-                        'new_train': {'type': 'string'},
-                    },
-                    'required': [
-                        'new_train',
-                        'old_train',
-                    ],
-                },
-            },
-        ],
-    },
-}
 CATALOG_JSON_SCHEMA = {
     'type': 'object',
     'patternProperties': {
@@ -285,15 +230,6 @@ CATALOG_JSON_SCHEMA = {
         }
     }
 }
-RECOMMENDED_APPS_JSON_SCHEMA = {
-    'type': 'object',
-    'patternProperties': {
-        '.*': {
-            'type': 'array',
-            'items': {'type': 'string'},
-        }
-    },
-}
 VERSION_VALIDATION_SCHEMA = {
     'type': 'object',
     'title': 'Versions',
@@ -386,39 +322,6 @@ VERSION_VALIDATION_SCHEMA = {
     },
     'additionalProperties': False
 }  # FIXME: See if all keys port
-APP_CONFIG_MIGRATIONS_SCHEMA = {
-    'type': 'object',
-    'properties': {
-        'migrations': {
-            'type': 'array',
-            'items': {
-                'type': 'object',
-                'properties': {
-                    'file': {'type': 'string'},
-                    'from': {
-                        'type': 'object',
-                        'properties': {
-                            'min_version': {'type': 'string', 'pattern': r'^\d+\.\d+\.\d+$'},
-                            'max_version': {'type': 'string', 'pattern': r'^\d+\.\d+\.\d+$'}
-                        },
-                        'additionalProperties': True,
-                    },
-                    'target': {
-                        'type': 'object',
-                        'properties': {
-                            'min_version': {'type': 'string', 'pattern': r'^\d+\.\d+\.\d+$'},
-                            'max_version': {'type': 'string', 'pattern': r'^\d+\.\d+\.\d+$'}
-                        },
-                        'additionalProperties': True,
-                    }
-                },
-                'required': ['file'],
-                'additionalProperties': True,
-            }
-        }
-    },
-    'required': ['migrations'],
-}
 DEPRECATED_APPS_SCHEMA = {
     'type': 'array',
     'items': {

@@ -1,12 +1,33 @@
+import dataclasses
 import os
 import yaml
 
-from jsonschema import validate, ValidationError as JsonValidationError
+from typing import Annotated
 
 from apps_exceptions import ValidationErrors
 
-from .json_schema_utils import APP_CONFIG_MIGRATIONS_SCHEMA
-from .utils import safe_yaml_load
+from .parse import ParseError, parse
+from .utils import check_version, safe_yaml_load
+
+
+@dataclasses.dataclass(frozen=True, slots=True, kw_only=True)
+class VersionRange:
+    # TrueNAS compares these with packaging.version.Version
+    min_version: Annotated[str, check_version] = ''
+    max_version: Annotated[str, check_version] = ''
+
+
+@dataclasses.dataclass(frozen=True, slots=True, kw_only=True)
+class Migration:
+    file: str
+    from_: VersionRange = dataclasses.field(default_factory=VersionRange, metadata={'key': 'from'})
+    target: VersionRange = dataclasses.field(default_factory=VersionRange)
+
+
+@dataclasses.dataclass(frozen=True, slots=True, kw_only=True)
+class AppMigrations:
+    """app_migrations.yaml of an app version, TrueNAS reads it too so unknown fields are allowed"""
+    migrations: list[Migration]
 
 
 def get_migration_file_names(migration_yaml_path: str, schema: str) -> list[str]:
@@ -37,9 +58,9 @@ def validate_migration_config(migration_yaml_path: str, schema: str):
     verrors.check()
 
     try:
-        validate(instance=data, schema=APP_CONFIG_MIGRATIONS_SCHEMA)
-    except JsonValidationError as e:
-        verrors.add(f'{schema}', f'Invalid format specified for app migrations: {e.message}')
+        parse(AppMigrations, data, strict=False)
+    except ParseError as e:
+        verrors.add(f'{schema}.{e.path}' if e.path else schema, e.message)
 
     verrors.check()
 
