@@ -1,5 +1,4 @@
 import dataclasses
-import datetime
 import os
 from typing import Annotated, Any
 
@@ -9,14 +8,7 @@ from apps_exceptions import ValidationErrors
 
 from .parse import ParseError, parse
 from .scale_version import validate_min_max_version_values
-from .utils import check_version, safe_yaml_load
-
-
-def check_date(value: str) -> None:
-    try:
-        datetime.datetime.strptime(value, "%Y-%m-%d")
-    except ValueError:
-        raise ValueError("must be a date (YYYY-MM-DD)") from None
+from .utils import check_date, check_version, safe_yaml_load
 
 
 @dataclasses.dataclass(frozen=True, slots=True, kw_only=True)
@@ -76,7 +68,7 @@ class AppMetadata:
     run_as_context: list[RunAsContext]
     capabilities: list[Capability]
     host_mounts: list[HostMount]
-    date_added: Annotated[str, check_date] = ""
+    date_added: Annotated[str, check_date]
     changelog_url: str = ""
     icon: str = ""
     lib_version: str = ""

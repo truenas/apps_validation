@@ -17,7 +17,10 @@ def safe_yaml_load(stream: str | IO[str]) -> Any:
 
 
 def check_date(value: str) -> None:
+    # strptime accepts a month and day without the leading zero, e.g. 2025-1-1
     try:
+        if len(value) != 10:
+            raise ValueError
         datetime.datetime.strptime(value, "%Y-%m-%d")
     except ValueError:
         raise ValueError("must be a date (YYYY-MM-DD)") from None

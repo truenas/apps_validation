@@ -49,8 +49,13 @@ APP_YAML = """
         ),
         (APP_YAML + "    unknown: 1\n", f"{SCHEMA}.unknown: is not a known field"),
         (APP_YAML.replace("    title: storj\n", ""), f"{SCHEMA}.title: is required"),
+        (APP_YAML.replace('    date_added: "2025-04-08"\n', ""), f"{SCHEMA}.date_added: is required"),
         (
             APP_YAML.replace('"2025-04-08"', '"2025-13-01"'),
+            f"{SCHEMA}.date_added: must be a date (YYYY-MM-DD)",
+        ),
+        (
+            APP_YAML.replace('"2025-04-08"', '"2025-4-8"'),
             f"{SCHEMA}.date_added: must be a date (YYYY-MM-DD)",
         ),
         (
@@ -102,6 +107,7 @@ def app_version(**changes):
         "train": "stable",
         "version": "1.0.4",
         "app_version": "1.0.0",
+        "date_added": "2025-04-08",
         "title": "storj",
         "description": "Test",
         "home": "https://storj.io",
