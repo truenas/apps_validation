@@ -122,10 +122,10 @@ class AppVersion:
     schema: VersionSchema
     readme: str | None
     changelog: str | None
-    # A copy of app_metadata, which released TrueNAS versions require.
-    # Files published on 2026-12-30 hold only the annotations, and the catalog update checks them before it
-    # regenerates them.
-    chart_metadata: dict[str, Any] | None = None
+    # TrueNAS 25.10, 26 and 27 validate app_versions.json and require the fields of app_metadata here.
+    # 24.10 and 25.04 accept anything here, but 24.10 reads min/max_scale_version from it.
+    # 28 doesn't validate the file. See truenas/apps#7228.
+    chart_metadata: AppMetadata
 
 
 # Version -> its details

@@ -138,8 +138,15 @@ def app_version(**changes):
         # Released TrueNAS versions validate this file with the schema they ship, which allows unknown fields but
         # requires every field it knows (truenas/apps#7228). CI is strict so that a new field is a deliberate change.
         ({"1.0.4": app_version(new_field=1)}, "storj.1.0.4.new_field: is not a known field"),
-        # Files published on 2026-12-30 hold only the annotations in chart_metadata
-        ({"1.0.4": app_version(chart_metadata={"annotations": {"min_scale_version": "24.10.2.2"}})}, None),
+        # Released TrueNAS versions require a copy of app_metadata in chart_metadata (truenas/apps#7228)
+        (
+            {"1.0.4": app_version(chart_metadata={"annotations": {"min_scale_version": "24.10.2.2"}})},
+            "storj.1.0.4.chart_metadata.name: is required",
+        ),
+        (
+            {"1.0.4": {k: v for k, v in app_version().items() if k != "chart_metadata"}},
+            "storj.1.0.4.chart_metadata: is required",
+        ),
         (
             {"1.0.4": app_version(healthy="yes")},
             "storj.1.0.4.healthy: must be of type boolean",
