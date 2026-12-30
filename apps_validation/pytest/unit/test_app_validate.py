@@ -1,8 +1,8 @@
 import pytest
 
 from apps_exceptions import ValidationErrors
-from apps_validation.validate_app_version import WANTED_FILES_IN_ITEM_VERSION, validate_catalog_item_version
 from apps_validation.validate_app import validate_catalog_item
+from apps_validation.validate_app_version import WANTED_FILES_IN_ITEM_VERSION, validate_catalog_item_version
 from apps_validation.validate_migrations import validate_migration_config
 from apps_validation.validate_questions import validate_questions_yaml, validate_variable_uniqueness
 from apps_validation.validate_train import validate_train_structure

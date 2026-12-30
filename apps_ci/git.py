@@ -1,10 +1,12 @@
+from collections import defaultdict
 import os
 import subprocess
-from collections import defaultdict
 
 from apps_exceptions import CatalogDoesNotExist, ValidationErrors
 from catalog_reader.dev_directory import (
-    DEV_DIRECTORY_RELATIVE_PATH, get_ci_development_directory, OPTIONAL_METADATA_FILES
+    DEV_DIRECTORY_RELATIVE_PATH,
+    OPTIONAL_METADATA_FILES,
+    get_ci_development_directory,
 )
 from catalog_reader.train_utils import is_train_valid
 

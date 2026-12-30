@@ -1,13 +1,13 @@
+from collections import defaultdict
 import contextlib
 import pathlib
-import yaml
 
-from collections import defaultdict
+import yaml
 
 from apps_exceptions import ValidationErrors
 from catalog_reader.dev_directory import get_ci_development_directory
-from catalog_reader.library import get_library_hashes, get_hashes_of_base_lib_versions
-from catalog_reader.names import get_library_path, get_library_hashes_path
+from catalog_reader.library import get_hashes_of_base_lib_versions, get_library_hashes
+from catalog_reader.names import get_library_hashes_path, get_library_path
 
 from .utils import check_version, safe_yaml_load
 
@@ -22,7 +22,7 @@ def validate_used_library_versions(catalog_path: str, verrors: ValidationErrors)
     for app_config_path in sorted(pathlib.Path(get_ci_development_directory(catalog_path)).glob('*/*/app.yaml')):
         # A broken app.yaml is reported by the validation of that app
         with contextlib.suppress(yaml.YAMLError):
-            with open(app_config_path, 'r') as f:
+            with open(app_config_path) as f:
                 app_config = safe_yaml_load(f)
             lib_version = app_config.get('lib_version') if isinstance(app_config, dict) else None
             if lib_version and not (library_path / str(lib_version)).is_dir():

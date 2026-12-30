@@ -1,11 +1,9 @@
 import dataclasses
 import datetime
-
 from typing import Annotated
 
 from .app_version import Capability, Risk, RunAsContext
 from .parse import parse
-
 
 # TrueNAS parses last_update with this format
 LAST_UPDATE_FORMAT = '%Y-%m-%d %H:%M:%S'

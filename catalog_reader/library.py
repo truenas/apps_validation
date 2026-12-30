@@ -2,15 +2,20 @@ import contextlib
 import os
 import pathlib
 import shutil
+
 import yaml
 
 from apps_exceptions import CatalogDoesNotExist, ValidationErrors
 from apps_validation.utils import check_version, safe_yaml_load
+
 from .dev_directory import get_ci_development_directory
 from .hash_utils import EXCLUDED_NAMES, get_hash_of_directory
 from .names import (
-    APP_LIBRARY_SOURCE_DIR, get_app_library_dir_name_from_version, get_base_library_dir_name_from_version,
-    get_library_path, get_library_hashes_path,
+    APP_LIBRARY_SOURCE_DIR,
+    get_app_library_dir_name_from_version,
+    get_base_library_dir_name_from_version,
+    get_library_hashes_path,
+    get_library_path,
 )
 
 
@@ -19,7 +24,7 @@ def get_library_hashes(library_path: str) -> dict:
     This reads from library hashes file and returns the hashes
     """
     with contextlib.suppress(FileNotFoundError, yaml.YAMLError):
-        with open(get_library_hashes_path(library_path), 'r') as f:
+        with open(get_library_hashes_path(library_path)) as f:
             data: dict = safe_yaml_load(f)
             return data
     return {}
@@ -50,7 +55,7 @@ def copy_app_libraries(catalog_path: str, app_path: str, destination_path: str |
     Copies already there are replaced, so they never outlive a version or library change.
     """
     destination_path = destination_path or app_path
-    with open(os.path.join(app_path, 'app.yaml'), 'r') as f:
+    with open(os.path.join(app_path, 'app.yaml')) as f:
         app_config = safe_yaml_load(f)
 
     lib_version = app_config.get('lib_version')

@@ -143,7 +143,7 @@ def validate_app_version_file(
         verrors.add(schema, 'Missing app version file')
         return verrors
 
-    with open(app_version_path, 'r') as f:
+    with open(app_version_path) as f:
         try:
             app_config = safe_yaml_load(f)
         except yaml.YAMLError:

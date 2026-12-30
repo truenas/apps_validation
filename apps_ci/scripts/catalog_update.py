@@ -1,10 +1,10 @@
 import argparse
+from collections import defaultdict
+from collections.abc import Callable
 import contextlib
 import json
 import os
 import shutil
-from collections import defaultdict
-from collections.abc import Callable
 
 from truenas_os_pyutils.io import atomic_write
 
@@ -13,10 +13,14 @@ from apps_exceptions import ValidationErrors
 from apps_validation.catalog_json import parse_catalog
 from apps_validation.parse import ParseError
 from apps_validation.validate_app_version import validate_catalog_item_version_data
-from catalog_reader.catalog import retrieve_train_names, retrieve_trains_data, get_apps_in_trains
+from catalog_reader.catalog import get_apps_in_trains, retrieve_train_names, retrieve_trains_data
 from catalog_reader.dev_directory import (
-    get_app_version, get_ci_development_directory, get_to_keep_versions, OPTIONAL_METADATA_FILES,
-    REQUIRED_METADATA_FILES, version_has_been_bumped,
+    OPTIONAL_METADATA_FILES,
+    REQUIRED_METADATA_FILES,
+    get_app_version,
+    get_ci_development_directory,
+    get_to_keep_versions,
+    version_has_been_bumped,
 )
 from catalog_reader.library import copy_app_libraries
 from catalog_reader.names import APP_LIBRARY_SOURCE_DIR

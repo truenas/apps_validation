@@ -1,13 +1,13 @@
 import dataclasses
-import os
 import json
+import os
 
 from apps_ci.names import CACHED_VERSION_FILE_NAME
 from apps_exceptions import ValidationErrors
 
 from .parse import ParseError, parse
 from .utils import safe_yaml_load
-from .validate_app_version import validate_catalog_item_version_data, validate_catalog_item_version
+from .validate_app_version import validate_catalog_item_version, validate_catalog_item_version_data
 
 
 @dataclasses.dataclass(frozen=True, slots=True, kw_only=True)
@@ -44,7 +44,7 @@ def validate_catalog_item(catalog_item_path: str, schema: str, train_name: str, 
     if 'item.yaml' not in files:
         verrors.add(f'{schema}.item', 'Item configuration (item.yaml) not found')
     else:
-        with open(os.path.join(catalog_item_path, 'item.yaml'), 'r') as f:
+        with open(os.path.join(catalog_item_path, 'item.yaml')) as f:
             item_config = safe_yaml_load(f)
 
         try:
@@ -55,7 +55,7 @@ def validate_catalog_item(catalog_item_path: str, schema: str, train_name: str, 
     cached_version_file_path = os.path.join(catalog_item_path, CACHED_VERSION_FILE_NAME)
     if os.path.exists(cached_version_file_path):
         try:
-            with open(cached_version_file_path, 'r') as f:
+            with open(cached_version_file_path) as f:
                 validate_catalog_item_version_data(
                     json.loads(f.read()), f'{schema}.{CACHED_VERSION_FILE_NAME}', verrors
                 )

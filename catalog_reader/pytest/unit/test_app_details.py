@@ -3,7 +3,6 @@ import pytest
 from apps_exceptions import ValidationErrors
 from catalog_reader.app import get_app_details, get_app_details_impl
 
-
 QUESTION_CONTEXT = {
     'nic_choices': [],
     'gpus': {},

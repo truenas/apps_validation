@@ -1,7 +1,7 @@
 import datetime
-import yaml
-
 from typing import IO, Any
+
+import yaml
 
 
 def safe_yaml_load(stream: str | IO[str]) -> Any:

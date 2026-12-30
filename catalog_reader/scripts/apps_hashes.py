@@ -3,9 +3,9 @@ import argparse
 import os
 import pathlib
 import shutil
-import yaml
 
 from truenas_os_pyutils.io import atomic_write
+import yaml
 
 from apps_ci.version_bump import bump_version
 from apps_exceptions import CatalogDoesNotExist, ValidationErrors
@@ -13,7 +13,7 @@ from apps_validation.utils import safe_yaml_load
 from catalog_reader.dev_directory import get_ci_development_directory
 from catalog_reader.hash_utils import EXCLUDED_NAMES
 from catalog_reader.library import get_hashes_of_base_lib_versions
-from catalog_reader.names import get_library_path, get_library_hashes_path, get_base_library_dir_name_from_version
+from catalog_reader.names import get_base_library_dir_name_from_version, get_library_hashes_path, get_library_path
 
 
 def update_catalog_hashes(
@@ -78,7 +78,7 @@ def update_catalog_hashes(
             if not app_metadata_file.is_file():
                 continue
 
-            with open(str(app_metadata_file), 'r') as f:
+            with open(str(app_metadata_file)) as f:
                 app_config = safe_yaml_load(f)
 
             if (lib_version := app_config.get('lib_version')) and lib_version not in hashes:

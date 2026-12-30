@@ -1,6 +1,5 @@
 from datetime import datetime
 
-
 APP_VERSION = 'custom'
 VERSION = '1.0.0'
 

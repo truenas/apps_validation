@@ -2,12 +2,12 @@
 import argparse
 import os
 import pathlib
-import yaml
 
 from truenas_os_pyutils.io import atomic_write
+import yaml
 
 from apps_ci.images_info import is_main_dep
-from apps_ci.version_bump import map_renovate_bump_type, bump_version
+from apps_ci.version_bump import bump_version, map_renovate_bump_type
 from apps_exceptions import AppDoesNotExist, ValidationErrors
 from apps_validation.utils import safe_yaml_load
 
@@ -24,7 +24,7 @@ def update_app_version(app_path: str, bump_type: str, dep_name: str, dep_version
 
     verrors.check()
 
-    with open(str(app_metadata_file), 'r') as f:
+    with open(str(app_metadata_file)) as f:
         app_config = safe_yaml_load(f)
 
     msg = ''

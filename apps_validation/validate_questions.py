@@ -1,7 +1,7 @@
 import yaml
 
-from apps_schema.variable import Variable
 from apps_exceptions import ValidationErrors
+from apps_schema.variable import Variable
 
 from .utils import safe_yaml_load, validate_key_value_types
 
@@ -12,7 +12,7 @@ SHOW_IF_OPERATORS = ('=', '!=')
 def validate_questions_yaml(questions_yaml_path: str, schema: str):
     verrors = ValidationErrors()
 
-    with open(questions_yaml_path, 'r') as f:
+    with open(questions_yaml_path) as f:
         try:
             questions_config = safe_yaml_load(f)
         except yaml.YAMLError:
@@ -84,7 +84,7 @@ def validate_question(
     validate_key_value_types(
         question_data, (('variable', str), ('label', str), ('schema', dict)) + validate_top_level_attrs, verrors, schema
     )
-    if type(question_data.get('schema')) != dict:
+    if not isinstance(question_data.get('schema'), dict):
         return
 
     try:
@@ -100,7 +100,7 @@ def validate_question(
         (variable_type == 'list', 'items', f'{schema}.schema.items'),
         (variable_type == 'dict', 'attrs', f'{schema}.schema.attrs'),
     ):
-        if not (condition and type(schema_data.get(key)) == list):
+        if not (condition and isinstance(schema_data.get(key), list)):
             continue
 
         if variable_type == 'dict':

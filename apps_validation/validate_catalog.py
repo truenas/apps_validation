@@ -29,7 +29,7 @@ def validate_catalog(catalog_path: str):
         )
     else:
         try:
-            with open(cached_catalog_file_path, 'r') as f:
+            with open(cached_catalog_file_path) as f:
                 parse_catalog(json.loads(f.read()))
         except json.JSONDecodeError as e:
             verrors.add('cached_catalog_file', f'{CACHED_CATALOG_FILE_NAME!r} is not a valid json file: {e}')

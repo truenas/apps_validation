@@ -1,9 +1,13 @@
 import os
+
 import yaml
 
 from apps_exceptions import ValidationErrors
 from catalog_reader.dev_directory import (
-    get_app_version, get_ci_development_directory, get_to_keep_versions, REQUIRED_METADATA_FILES,
+    REQUIRED_METADATA_FILES,
+    get_app_version,
+    get_ci_development_directory,
+    get_to_keep_versions,
     version_has_been_bumped,
 )
 from catalog_reader.names import TO_KEEP_VERSIONS

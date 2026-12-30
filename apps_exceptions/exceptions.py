@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-import errno
 from collections.abc import Iterator
+import errno
 
 
 class ValidationException(Exception):

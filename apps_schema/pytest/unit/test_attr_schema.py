@@ -1,7 +1,7 @@
 import pytest
 
-from apps_schema.attrs import get_schema
 from apps_exceptions import ValidationErrors
+from apps_schema.attrs import get_schema
 
 
 @pytest.mark.parametrize('schema,should_work', [

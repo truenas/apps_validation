@@ -3,7 +3,6 @@ import pytest
 from catalog_reader.questions import normalize_question
 from catalog_reader.questions_util import ACL_QUESTION, IX_VOLUMES_ACL_QUESTION
 
-
 VERSION_DATA = {
     'location': '/mnt/mypool/ix-applications/catalogs/github_com_truenas_charts_git_master/charts/syncthing/1.0.14',
     'required_features': {

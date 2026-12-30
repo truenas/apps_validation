@@ -1,7 +1,6 @@
 import contextlib
-import subprocess
-
 from datetime import datetime
+import subprocess
 
 
 def get_last_updated_date(repo_path: str, folder_path: str) -> str | None:

@@ -1,5 +1,6 @@
 import os
 import pathlib
+
 import yaml
 
 from apps_exceptions import ValidationErrors
@@ -11,10 +12,9 @@ from .app_version import AppVersions, validate_app_version_file
 from .ix_values import validate_ix_values, validate_renovate_finds_images
 from .parse import ParseError, parse
 from .utils import check_version, safe_yaml_load
-from .validate_migrations import validate_migration_config, validate_migration_file, get_migration_file_names
+from .validate_migrations import get_migration_file_names, validate_migration_config, validate_migration_file
 from .validate_questions import validate_questions_yaml
 from .validate_templates import validate_templates
-
 
 WANTED_FILES_IN_ITEM_VERSION = {
     'app.yaml',
@@ -128,7 +128,7 @@ def validate_catalog_item_version(
 def validate_ix_values_yaml(ix_values_yaml_path: str, schema: str):
     verrors = ValidationErrors()
 
-    with open(ix_values_yaml_path, 'r') as f:
+    with open(ix_values_yaml_path) as f:
         raw = f.read()
 
     try:

@@ -5,7 +5,6 @@ import yaml
 
 from apps_ci.scripts.catalog_update import publish_updated_apps
 
-
 # What the libraries are built from is covered by catalog_reader/pytest/unit/test_app_libraries.py
 
 

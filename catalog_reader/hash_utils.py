@@ -1,7 +1,6 @@
 import hashlib
 import os
 
-
 # Never part of a library: its tests stay in the catalog and bytecode is written next to imported modules
 EXCLUDED_NAMES = ('tests', '__pycache__')
 

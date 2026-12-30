@@ -1,8 +1,7 @@
-import markdown
 import os
-
 from typing import Any
 
+import markdown
 from packaging.version import Version
 
 from apps_exceptions import ValidationErrors
@@ -10,11 +9,10 @@ from apps_validation.utils import safe_yaml_load
 from apps_validation.validate_app import validate_catalog_item
 from apps_validation.validate_app_version import validate_catalog_item_version  # FIXME: rename this
 
-from .app_utils import get_default_questions_context, get_app_details_base, get_human_version
+from .app_utils import get_app_details_base, get_default_questions_context, get_human_version
 from .git import get_last_updated_date
 from .questions import normalize_questions
 from .supported_version import version_supported
-
 
 ITEM_KEYS = ['icon_url']
 
@@ -110,7 +108,7 @@ def get_app_details_impl(
         'tags': [],
         'versions': {},
     }
-    with open(os.path.join(item_path, 'item.yaml'), 'r') as f:
+    with open(os.path.join(item_path, 'item.yaml')) as f:
         item_data.update(safe_yaml_load(f))
 
     item_data.update({k: item_data.get(k) for k in ITEM_KEYS})
@@ -171,7 +169,7 @@ def get_app_version_details(
         ('changelog', 'CHANGELOG.md', markdown.markdown, new_line_to_space),
     ):
         if os.path.exists(os.path.join(version_path, filename)):
-            with open(os.path.join(version_path, filename), 'r') as f:
+            with open(os.path.join(version_path, filename)) as f:
                 version_data[key] = parser(f.read())
                 if post_processor:
                     version_data[key] = post_processor(version_data[key])

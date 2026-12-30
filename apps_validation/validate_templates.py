@@ -1,6 +1,7 @@
 import os
 import pathlib
 import re
+
 import yaml
 
 from apps_exceptions import ValidationErrors
@@ -10,7 +11,6 @@ from catalog_templating.render import render_templates
 
 from .names import get_test_values_dir_path, get_test_values_from_test_dir
 from .portals import validate_portals_and_notes
-
 
 RE_APP_VERSION = re.compile(r'^v\d+_\d+_\d+$')
 RE_BASE_LIB_VERSION = re.compile(r'^base_v\d+_\d+_\d+$')
