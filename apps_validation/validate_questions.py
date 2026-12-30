@@ -17,6 +17,7 @@ def validate_questions_yaml(questions_yaml_path: str, schema: str):
             questions_config = safe_yaml_load(f)
         except yaml.YAMLError:
             verrors.add(schema, "Must be a valid yaml file")
+            raise verrors from None
         else:
             if not isinstance(questions_config, dict):
                 verrors.add(schema, "Must be a dictionary")

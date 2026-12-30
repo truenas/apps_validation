@@ -1,6 +1,6 @@
 import collections
 import contextlib
-import importlib
+import importlib.util
 import os
 import shutil
 import sys
