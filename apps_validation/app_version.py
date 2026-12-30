@@ -122,10 +122,9 @@ class AppVersion:
     schema: VersionSchema
     readme: str | None
     changelog: str | None
-    # A copy of app_metadata, which released TrueNAS versions require.
-    # Files published on 2026-12-30 hold only the annotations, and the catalog update checks them before it
-    # regenerates them.
-    chart_metadata: dict[str, Any] | None = None
+    # Released TrueNAS versions validate app_versions.json and require a copy of app_metadata here, 24.10 reads
+    # min/max_scale_version from it (truenas/apps#7228)
+    chart_metadata: AppMetadata
 
 
 # Version -> its details
