@@ -1,1 +1,3 @@
-from .utils import FEATURES  # noqa
+from .utils import FEATURES
+
+__all__ = ["FEATURES"]

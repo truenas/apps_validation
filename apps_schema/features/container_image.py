@@ -4,14 +4,13 @@ from .base import BaseFeature
 
 
 class ContainerImageFeature(BaseFeature):
-
-    NAME = 'validations/container_image'
+    NAME = "validations/container_image"
     VALID_SCHEMAS = [DictSchema]
 
     def _validate(self, verrors, schema_obj, schema_str):
         attrs = schema_obj.attrs
-        for check_attr in ('repository', 'tag'):
+        for check_attr in ("repository", "tag"):
             if check_attr not in attrs:
-                verrors.add(f'{schema_str}.attrs', f'Variable {check_attr!r} must be specified.')
+                verrors.add(f"{schema_str}.attrs", f"Variable {check_attr!r} must be specified.")
             elif not isinstance(attrs[attrs.index(check_attr)].schema, StringSchema):
-                verrors.add(f'{schema_str}.attrs', f'Variable {check_attr!r} must be of string type.')
+                verrors.add(f"{schema_str}.attrs", f"Variable {check_attr!r} must be of string type.")

@@ -14,16 +14,16 @@ from .utils import check_version, safe_yaml_load
 
 def check_date(value: str) -> None:
     try:
-        datetime.datetime.strptime(value, '%Y-%m-%d')
+        datetime.datetime.strptime(value, "%Y-%m-%d")
     except ValueError:
-        raise ValueError('must be a date (YYYY-MM-DD)') from None
+        raise ValueError("must be a date (YYYY-MM-DD)") from None
 
 
 @dataclasses.dataclass(frozen=True, slots=True, kw_only=True)
 class Maintainer:
     name: str
     email: str
-    url: str = ''
+    url: str = ""
 
 
 @dataclasses.dataclass(frozen=True, slots=True, kw_only=True)
@@ -31,8 +31,8 @@ class RunAsContext:
     description: str
     uid: int = 0
     gid: int = 0
-    user_name: str = ''
-    group_name: str = ''
+    user_name: str = ""
+    group_name: str = ""
 
 
 @dataclasses.dataclass(frozen=True, slots=True, kw_only=True)
@@ -56,8 +56,8 @@ class HostMount:
 @dataclasses.dataclass(frozen=True, slots=True, kw_only=True)
 class Annotations:
     # The versions themselves are checked by validate_min_max_version_values
-    min_scale_version: str = ''
-    max_scale_version: str = ''
+    min_scale_version: str = ""
+    max_scale_version: str = ""
     disallow_multiple_instances: bool = False
 
 
@@ -82,11 +82,11 @@ class AppMetadata:
     run_as_context: list[RunAsContext]
     capabilities: list[Capability]
     host_mounts: list[HostMount]
-    date_added: Annotated[str, check_date] = ''
-    changelog_url: str = ''
-    icon: str = ''
-    lib_version: str = ''
-    lib_version_hash: str = ''
+    date_added: Annotated[str, check_date] = ""
+    changelog_url: str = ""
+    icon: str = ""
+    lib_version: str = ""
+    lib_version_hash: str = ""
     annotations: Annotations = dataclasses.field(default_factory=Annotations)
     categories: list[str] = dataclasses.field(default_factory=list)
     keywords: list[str] = dataclasses.field(default_factory=list)
@@ -96,7 +96,7 @@ class AppMetadata:
 
     def __post_init__(self):
         if self.lib_version and not self.lib_version_hash:
-            raise ValueError('lib_version_hash must be specified with lib_version')
+            raise ValueError("lib_version_hash must be specified with lib_version")
 
 
 @dataclasses.dataclass(frozen=True, slots=True, kw_only=True)
@@ -136,36 +136,40 @@ AppVersions = dict[Annotated[str, check_version], AppVersion]
 
 
 def validate_app_version_file(
-    verrors: ValidationErrors, app_version_path: str, schema: str, item_name: str, version_name: str | None = None,
+    verrors: ValidationErrors,
+    app_version_path: str,
+    schema: str,
+    item_name: str,
+    version_name: str | None = None,
     train_name: str | None = None,
 ) -> ValidationErrors:
     if not os.path.exists(app_version_path):
-        verrors.add(schema, 'Missing app version file')
+        verrors.add(schema, "Missing app version file")
         return verrors
 
-    with open(app_version_path, 'r') as f:
+    with open(app_version_path) as f:
         try:
             app_config = safe_yaml_load(f)
         except yaml.YAMLError:
-            verrors.add(schema, 'Must be a valid yaml file')
+            verrors.add(schema, "Must be a valid yaml file")
             return verrors
 
     try:
         app_metadata = parse(AppMetadata, app_config)
     except ParseError as e:
-        verrors.add(f'{schema}.{e.path}' if e.path else schema, e.message)
+        verrors.add(f"{schema}.{e.path}" if e.path else schema, e.message)
         return verrors
 
     if app_metadata.name != item_name:
-        verrors.add(f'{schema}.item_name', 'Item name not correctly set in "app.yaml"')
+        verrors.add(f"{schema}.item_name", 'Item name not correctly set in "app.yaml"')
 
-    if app_config.get('annotations'):
-        validate_min_max_version_values(app_config['annotations'], verrors, schema)
+    if app_config.get("annotations"):
+        validate_min_max_version_values(app_config["annotations"], verrors, schema)
 
     if version_name is not None and app_metadata.version != version_name:
-        verrors.add(f'{schema}.version', 'Version name does not match with the version name in the app version file')
+        verrors.add(f"{schema}.version", "Version name does not match with the version name in the app version file")
 
     if train_name is not None and app_metadata.train != train_name:
-        verrors.add(f'{schema}.train', 'Train name does not match with the train name in the app version file')
+        verrors.add(f"{schema}.train", "Train name does not match with the train name in the app version file")
 
     return verrors

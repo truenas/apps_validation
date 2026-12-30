@@ -24,17 +24,16 @@ def validate_catalog(catalog_path: str):
     cached_catalog_file_path = os.path.join(catalog_path, CACHED_CATALOG_FILE_NAME)
     if not os.path.exists(cached_catalog_file_path):
         verrors.add(
-            'cached_catalog_file',
-            f'{CACHED_CATALOG_FILE_NAME!r} metadata file must be specified for a valid catalog'
+            "cached_catalog_file", f"{CACHED_CATALOG_FILE_NAME!r} metadata file must be specified for a valid catalog"
         )
     else:
         try:
-            with open(cached_catalog_file_path, 'r') as f:
+            with open(cached_catalog_file_path) as f:
                 parse_catalog(json.loads(f.read()))
         except json.JSONDecodeError as e:
-            verrors.add('cached_catalog_file', f'{CACHED_CATALOG_FILE_NAME!r} is not a valid json file: {e}')
+            verrors.add("cached_catalog_file", f"{CACHED_CATALOG_FILE_NAME!r} is not a valid json file: {e}")
         except ParseError as e:
-            verrors.add(f'cached_catalog_file.{e.path}' if e.path else 'cached_catalog_file', e.message)
+            verrors.add(f"cached_catalog_file.{e.path}" if e.path else "cached_catalog_file", e.message)
 
     verrors.check()
 
@@ -47,16 +46,16 @@ def validate_catalog(catalog_path: str):
 
     trains_dir = get_train_path(catalog_path)
     if not os.path.exists(trains_dir):
-        verrors.add('trains', 'Trains directory is missing')
+        verrors.add("trains", "Trains directory is missing")
     elif not os.path.isdir(trains_dir):
-        verrors.add('trains', f'{trains_dir!r} must be a directory')
+        verrors.add("trains", f"{trains_dir!r} must be a directory")
 
     for train_name in os.listdir(trains_dir):
         train_path = os.path.join(trains_dir, train_name)
         if not os.path.isdir(train_path):
             continue
         try:
-            validate_train_structure(train_path, 'trains')
+            validate_train_structure(train_path, "trains")
         except ValidationErrors as e:
             verrors.extend(e)
         else:

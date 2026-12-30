@@ -1,9 +1,8 @@
 import hashlib
 import os
 
-
 # Never part of a library: its tests stay in the catalog and bytecode is written next to imported modules
-EXCLUDED_NAMES = ('tests', '__pycache__')
+EXCLUDED_NAMES = ("tests", "__pycache__")
 
 
 def get_hash_of_directory(directory: str) -> str:
@@ -24,10 +23,10 @@ def get_hash_of_directory(directory: str) -> str:
                 if entry.is_dir(follow_symlinks=False):
                     stack.append(entry.path)
                 elif entry.is_file(follow_symlinks=False):
-                    with open(entry.path, 'rb') as f:
-                        hashes.append(hashlib.file_digest(f, 'sha256').hexdigest())
+                    with open(entry.path, "rb") as f:
+                        hashes.append(hashlib.file_digest(f, "sha256").hexdigest())
 
     digest = hashlib.sha256()
     for h in sorted(hashes):
-        digest.update(f'{h}\n'.encode())
+        digest.update(f"{h}\n".encode())
     return digest.hexdigest()

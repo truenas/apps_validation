@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-import errno
 from collections.abc import Iterator
+import errno
 
 
 class ValidationException(Exception):
@@ -10,10 +10,10 @@ class ValidationException(Exception):
         self.errno = error_no
 
     def get_error_name(self) -> str:
-        return errno.errorcode.get(self.errno) or 'EUNKNOWN'
+        return errno.errorcode.get(self.errno) or "EUNKNOWN"
 
     def __str__(self) -> str:
-        return f'[{self.get_error_name()}] {self.errmsg}'
+        return f"[{self.get_error_name()}] {self.errmsg}"
 
 
 class ValidationError(ValidationException):
@@ -23,7 +23,7 @@ class ValidationError(ValidationException):
         self.errno = errno
 
     def __str__(self) -> str:
-        return f'[{self.get_error_name()}] {self.attribute}: {self.errmsg}'
+        return f"[{self.get_error_name()}] {self.attribute}: {self.errmsg}"
 
 
 class ValidationErrors(ValidationException):
@@ -56,9 +56,9 @@ class ValidationErrors(ValidationException):
         return bool(self.errors)
 
     def __str__(self) -> str:
-        output = ''
+        output = ""
         for e in self.errors:
-            output += str(e) + '\n'
+            output += str(e) + "\n"
         return output
 
     def __contains__(self, item: object) -> bool:
@@ -67,9 +67,9 @@ class ValidationErrors(ValidationException):
 
 class CatalogDoesNotExist(ValidationException):
     def __init__(self, path: str) -> None:
-        super().__init__(f'Failed to find a catalog at {path}', errno.ENOENT)
+        super().__init__(f"Failed to find a catalog at {path}", errno.ENOENT)
 
 
 class AppDoesNotExist(ValidationException):
     def __init__(self, path: str) -> None:
-        super().__init__(f'Failed to find an app at {path}', errno.ENOENT)
+        super().__init__(f"Failed to find an app at {path}", errno.ENOENT)

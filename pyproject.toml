@@ -59,3 +59,24 @@ ignore_missing_imports = true
 [tool.pytest.ini_options]
 # No test is async. The CI image ships pytest-asyncio, which warns that its loop scope is unset.
 addopts = "-p no:asyncio"
+
+[tool.ruff]
+line-length = 120
+# The oldest Python TrueNAS runs this on
+target-version = "py311"
+
+[tool.ruff.lint]
+select = [
+    # pycodestyle
+    "E",
+    "W",
+    # Pyflakes
+    "F",
+    # isort
+    "I",
+    # pyupgrade
+    "UP",
+]
+
+[tool.ruff.lint.isort]
+force-sort-within-sections = true
