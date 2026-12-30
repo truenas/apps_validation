@@ -24,6 +24,18 @@ WANTED_FILES_IN_ITEM_VERSION = {
 
 
 def validate_catalog_item_version_data(version_data: dict, schema: str, verrors: ValidationErrors) -> ValidationErrors:
+    if isinstance(version_data, dict):
+        # A version that fails validation gets only a few keys and the reason in healthy_error.
+        # Report that reason, not the keys it lacks.
+        unhealthy = {
+            version for version, details in version_data.items()
+            if isinstance(details, dict) and details.get('healthy') is False
+        }
+        for version in sorted(unhealthy):
+            verrors.add(f'{schema}.{version}', version_data[version].get('healthy_error') or 'Version is not healthy')
+
+        version_data = {version: details for version, details in version_data.items() if version not in unhealthy}
+
     try:
         parse(AppVersions, version_data)
     except ParseError as e:

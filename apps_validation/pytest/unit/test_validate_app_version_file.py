@@ -164,3 +164,31 @@ def app_version(**changes):
 def test_validate_catalog_item_version_data(version_data, error):
     verrors = validate_catalog_item_version_data(version_data, 'storj', ValidationErrors())
     assert [f'{attr}: {msg}' for attr, msg, _ in verrors] == ([error] if error else [])
+
+
+def test_validate_catalog_item_version_data_unhealthy_versions():
+    # What the catalog update writes for a version that fails validation
+    def unhealthy_version(version, healthy_error):
+        return {
+            'healthy': False,
+            'supported': False,
+            'healthy_error': healthy_error,
+            'location': f'/trains/stable/storj/{version}',
+            'last_update': '2025-04-08 10:00:00',
+            'required_features': [],
+            'human_version': version,
+            'version': version,
+        }
+
+    version_data = {
+        '1.0.4': app_version(healthy='yes'),
+        '1.0.3': unhealthy_version('1.0.3', "Following error(s) were found with 'storj.1.0.3':\ntemplates: Failed"),
+        '1.0.2': unhealthy_version('1.0.2', None),
+    }
+    verrors = validate_catalog_item_version_data(version_data, 'storj', ValidationErrors())
+    assert [f'{attr}: {msg}' for attr, msg, _ in verrors] == [
+        'storj.1.0.2: Version is not healthy',
+        "storj.1.0.3: Following error(s) were found with 'storj.1.0.3':\ntemplates: Failed",
+        # Healthy versions are still checked
+        'storj.1.0.4.healthy: must be of type boolean',
+    ]

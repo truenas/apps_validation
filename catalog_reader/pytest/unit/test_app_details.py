@@ -1,5 +1,6 @@
 import pytest
 
+from apps_exceptions import ValidationErrors
 from catalog_reader.app import get_app_details, get_app_details_impl
 
 
@@ -151,3 +152,20 @@ def test_get_item_details_impl(
     mocker.patch('catalog_reader.app.validate_catalog_item_version', return_value=None)
     mocker.patch('catalog_reader.app.validate_catalog_item', return_value={})
     assert get_app_details_impl(item_path, schema, QUESTION_CONTEXT, options) == expected_data
+
+
+def test_get_item_details_impl_unhealthy_version(mocker):
+    verrors = ValidationErrors()
+    verrors.add('charts.chia.1.3.37.templates', 'Failed to render')
+    verrors.add('charts.chia.1.3.37.app_metadata', 'Missing')
+    mocker.patch('builtins.open', mocker.mock_open(read_data='categories: []'))
+    mocker.patch('os.path.isdir', return_value=True)
+    mocker.patch('os.listdir', return_value=['1.3.37'])
+    mocker.patch('catalog_reader.app.validate_catalog_item_version', side_effect=verrors)
+    data = get_app_details_impl('/catalog/charts/chia', 'charts.chia', QUESTION_CONTEXT, {})
+    assert data['versions']['1.3.37']['healthy'] is False
+    assert data['versions']['1.3.37']['healthy_error'] == (
+        "Following error(s) were found with charts.chia.'1.3.37':\n"
+        'charts.chia.1.3.37.templates: Failed to render\n'
+        'charts.chia.1.3.37.app_metadata: Missing'
+    )

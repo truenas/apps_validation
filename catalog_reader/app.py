@@ -40,9 +40,8 @@ def get_app_details(
     try:
         validate_catalog_item(item_location, schema, train, False)
     except ValidationErrors as verrors:
-        item_data['healthy_error'] = f'Following error(s) were found with {item!r}:\n'
-        for verror in verrors:
-            item_data['healthy_error'] += f'{verror[0]}: {verror[1]}'
+        errors = '\n'.join(f'{attr}: {msg}' for attr, msg, _ in verrors)
+        item_data['healthy_error'] = f'Following error(s) were found with {item!r}:\n{errors}'
 
         # If the item format is not valid - there is no point descending any further into versions
         if not retrieve_versions:
@@ -136,9 +135,8 @@ def get_app_details_impl(
         try:
             validate_catalog_item_version(version_details['location'], f'{schema}.{version}')
         except ValidationErrors as verrors:
-            version_details['healthy_error'] = f'Following error(s) were found with {schema}.{version!r}:\n'
-            for verror in verrors:
-                version_details['healthy_error'] += f'{verror[0]}: {verror[1]}'
+            errors = '\n'.join(f'{attr}: {msg}' for attr, msg, _ in verrors)
+            version_details['healthy_error'] = f'Following error(s) were found with {schema}.{version!r}:\n{errors}'
 
             # There is no point in trying to see what questions etc the version has as it's invalid
             continue
