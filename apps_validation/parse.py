@@ -2,18 +2,18 @@ import dataclasses
 import types
 import typing
 
-__all__ = ['MinLength', 'ParseError', 'parse']
+__all__ = ["MinLength", "ParseError", "parse"]
 
-T = typing.TypeVar('T')
+T = typing.TypeVar("T")
 
 
 TYPE_NAMES = {
-    bool: 'boolean',
-    dict: 'object',
-    int: 'integer',
-    list: 'array',
-    str: 'string',
-    type(None): 'null',
+    bool: "boolean",
+    dict: "object",
+    int: "integer",
+    list: "array",
+    str: "string",
+    type(None): "null",
 }
 
 
@@ -21,7 +21,7 @@ class ParseError(ValueError):
     def __init__(self, path: str, message: str) -> None:
         self.path = path
         self.message = message
-        super().__init__(f'{path}: {message}' if path else message)
+        super().__init__(f"{path}: {message}" if path else message)
 
 
 @dataclasses.dataclass(frozen=True, slots=True)
@@ -32,18 +32,18 @@ class MinLength:
 
     def __call__(self, value: str) -> None:
         if len(value) < self.length:
-            raise ValueError(f'must be at least {self.length} characters long')
+            raise ValueError(f"must be at least {self.length} characters long")
 
 
 @typing.overload
-def parse(tp: type[T], value: typing.Any, path: str = '', *, strict: bool = True) -> T: ...
+def parse(tp: type[T], value: typing.Any, path: str = "", *, strict: bool = True) -> T: ...
 
 
 @typing.overload
-def parse(tp: typing.Any, value: typing.Any, path: str = '', *, strict: bool = True) -> typing.Any: ...
+def parse(tp: typing.Any, value: typing.Any, path: str = "", *, strict: bool = True) -> typing.Any: ...
 
 
-def parse(tp, value, path='', *, strict=True):
+def parse(tp, value, path="", *, strict=True):
     """
     Check that `value` decoded from YAML or JSON matches `tp` and return it built as `tp`.
 
@@ -82,7 +82,7 @@ def parse(tp, value, path='', *, strict=True):
         options = typing.get_args(tp)
         # Compare types too, `True == 1`
         if not any(type(value) is type(option) and value == option for option in options):
-            raise ParseError(path, f'must be one of {", ".join(map(repr, options))}')
+            raise ParseError(path, f"must be one of {', '.join(map(repr, options))}")
         return value
 
     if origin in (typing.Union, types.UnionType):
@@ -102,19 +102,19 @@ def parse(tp, value, path='', *, strict=True):
 
         raise ParseError(
             path,
-            f'must be of type {" or ".join(type_name(option) for option in typing.get_args(tp))}',
+            f"must be of type {' or '.join(type_name(option) for option in typing.get_args(tp))}",
         )
 
     if origin is list:
         if type(value) is not list:
-            raise ParseError(path, 'must be of type array')
+            raise ParseError(path, "must be of type array")
 
         (item_tp,) = typing.get_args(tp)
         return [parse(item_tp, item, join(path, i), strict=strict) for i, item in enumerate(value)]
 
     if origin is dict:
         if type(value) is not dict:
-            raise ParseError(path, 'must be of type object')
+            raise ParseError(path, "must be of type object")
 
         key_tp, value_tp = typing.get_args(tp)
         return {
@@ -127,21 +127,21 @@ def parse(tp, value, path='', *, strict=True):
 
     if tp in TYPE_NAMES:
         if type(value) is not tp:
-            raise ParseError(path, f'must be of type {TYPE_NAMES[tp]}')
+            raise ParseError(path, f"must be of type {TYPE_NAMES[tp]}")
         return value
 
-    raise TypeError(f'{tp!r} is not supported')
+    raise TypeError(f"{tp!r} is not supported")
 
 
 def parse_dataclass(tp, value, path: str, strict: bool):
     if type(value) is not dict:
-        raise ParseError(path, 'must be of type object')
+        raise ParseError(path, "must be of type object")
 
-    fields = {f.metadata.get('key', f.name): f for f in dataclasses.fields(tp)}
-    if strict or getattr(tp, 'STRICT', False):
+    fields = {f.metadata.get("key", f.name): f for f in dataclasses.fields(tp)}
+    if strict or getattr(tp, "STRICT", False):
         for key in value:
             if key not in fields:
-                raise ParseError(join(path, key), 'is not a known field')
+                raise ParseError(join(path, key), "is not a known field")
 
     hints = typing.get_type_hints(tp, include_extras=True)
     kwargs = {}
@@ -149,7 +149,7 @@ def parse_dataclass(tp, value, path: str, strict: bool):
         if key in value:
             kwargs[f.name] = parse(hints[f.name], value[key], join(path, key), strict=strict)
         elif f.default is dataclasses.MISSING and f.default_factory is dataclasses.MISSING:
-            raise ParseError(join(path, key), 'is required')
+            raise ParseError(join(path, key), "is required")
 
     try:
         return tp(**kwargs)
@@ -161,14 +161,14 @@ def parse_dataclass(tp, value, path: str, strict: bool):
 
 
 def join(path: str, key) -> str:
-    return f'{path}.{key}' if path else str(key)
+    return f"{path}.{key}" if path else str(key)
 
 
 def type_name(tp) -> str:
     if tp in TYPE_NAMES:
         return TYPE_NAMES[tp]
     if dataclasses.is_dataclass(tp) or typing.get_origin(tp) is dict:
-        return 'object'
+        return "object"
     if typing.get_origin(tp) is list:
-        return 'array'
+        return "array"
     return str(tp)

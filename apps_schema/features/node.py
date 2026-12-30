@@ -4,6 +4,5 @@ from .base import BaseFeature
 
 
 class DefinitionNodeIPFeature(BaseFeature):
-
-    NAME = 'definitions/node_bind_ip'
+    NAME = "definitions/node_bind_ip"
     VALID_SCHEMAS = [StringSchema]

@@ -19,8 +19,8 @@ def validate_recommended_apps_file(catalog_location: str) -> None:
     except FileNotFoundError:
         return
     except yaml.YAMLError:
-        verrors.add(RECOMMENDED_APPS_FILENAME, 'Must be a valid yaml file')
+        verrors.add(RECOMMENDED_APPS_FILENAME, "Must be a valid yaml file")
     except ParseError as e:
-        verrors.add(f'{RECOMMENDED_APPS_FILENAME}.{e.path}' if e.path else RECOMMENDED_APPS_FILENAME, e.message)
+        verrors.add(f"{RECOMMENDED_APPS_FILENAME}.{e.path}" if e.path else RECOMMENDED_APPS_FILENAME, e.message)
 
     verrors.check()

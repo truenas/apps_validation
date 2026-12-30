@@ -6,19 +6,19 @@ from apps_exceptions import ValidationErrors
 
 from .parse import ParseError, parse
 
-MAIN_IMAGE_KEY = 'image'
-INDENT = 4 * ' '
-REPO_LINE = INDENT + 'repository: '
-TAG_LINE = INDENT + 'tag: '
+MAIN_IMAGE_KEY = "image"
+INDENT = 4 * " "
+REPO_LINE = INDENT + "repository: "
+TAG_LINE = INDENT + "tag: "
 RENOVATE_ERROR = (
     'Renovate cannot find this image, it must be written as "repository: ..." followed by "tag: ..." '
-    'and indented by 4 spaces'
+    "and indented by 4 spaces"
 )
 
 
 def check_image_key(key: str) -> None:
     # Renovate only updates images whose key is `image` or ends with `_image`
-    if key != MAIN_IMAGE_KEY and not key.endswith('_image'):
+    if key != MAIN_IMAGE_KEY and not key.endswith("_image"):
         raise ValueError(f"must be {MAIN_IMAGE_KEY!r} or end with '_image'")
 
 
@@ -36,7 +36,7 @@ class IxValues:
 
     def __post_init__(self):
         if self.images and MAIN_IMAGE_KEY not in self.images:
-            raise ValueError(f'images.{MAIN_IMAGE_KEY} must be specified for the main image')
+            raise ValueError(f"images.{MAIN_IMAGE_KEY} must be specified for the main image")
 
 
 def validate_ix_values(schema: str, data: Any) -> IxValues:
@@ -44,7 +44,7 @@ def validate_ix_values(schema: str, data: Any) -> IxValues:
         return parse(IxValues, data)
     except ParseError as e:
         verrors = ValidationErrors()
-        verrors.add(f'{schema}.{e.path}' if e.path else schema, e.message)
+        verrors.add(f"{schema}.{e.path}" if e.path else schema, e.message)
         raise verrors
 
 
@@ -59,12 +59,12 @@ def validate_renovate_finds_images(schema: str, ix_values: IxValues, raw: str) -
     for line, next_line in itertools.pairwise(raw.splitlines()):
         if line.startswith(REPO_LINE) and next_line.startswith(TAG_LINE):
             repository = line.removeprefix(REPO_LINE)
-            tag = next_line.removeprefix(TAG_LINE).strip('"\'')
+            tag = next_line.removeprefix(TAG_LINE).strip("\"'")
             found.add((repository, tag))
 
     verrors = ValidationErrors()
     for key, image in ix_values.images.items():
         if (image.repository, image.tag) not in found:
-            verrors.add(f'{schema}.images.{key}', RENOVATE_ERROR)
+            verrors.add(f"{schema}.images.{key}", RENOVATE_ERROR)
 
     verrors.check()

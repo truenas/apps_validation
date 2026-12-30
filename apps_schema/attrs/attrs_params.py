@@ -8,11 +8,11 @@ from typing import Any, ClassVar, Literal
 
 TEXT_MAX_LENGTH = 1024 * 1024
 TYPE_NAMES = {
-    str: 'string',
-    int: 'integer',
-    bool: 'boolean',
-    dict: 'object',
-    list: 'array',
+    str: "string",
+    int: "integer",
+    bool: "boolean",
+    dict: "object",
+    list: "array",
 }
 
 
@@ -20,7 +20,7 @@ class NotSet:
     """Default of the fields where a missing key and `null` mean different things"""
 
     def __repr__(self):
-        return 'NOT_SET'
+        return "NOT_SET"
 
 
 NOT_SET: Any = NotSet()
@@ -43,27 +43,27 @@ class BaseAttrs:
     required: bool = False
     null: bool = False
     default: Any = NOT_SET
-    description: str = ''
-    title: str = ''
+    description: str = ""
+    title: str = ""
     show_if: list = dataclasses.field(default_factory=list)
-    ref: list = dataclasses.field(default_factory=list, metadata={'key': '$ref'})
+    ref: list = dataclasses.field(default_factory=list, metadata={"key": "$ref"})
     editable: bool = True
     immutable: bool = False
     hidden: bool = False
 
     def __post_init__(self):
         if self.default is not NOT_SET:
-            self.check_value_type('default', self.default)
+            self.check_value_type("default", self.default)
 
-        for index, item in enumerate(getattr(self, 'enum', [])):
-            self.check_value_type(f'enum.{index}.value', item.value)
+        for index, item in enumerate(getattr(self, "enum", [])):
+            self.check_value_type(f"enum.{index}.value", item.value)
 
     def check_value_type(self, name: str, value: Any) -> None:
         if self.VALUE_TYPE is None or type(value) is self.VALUE_TYPE or (value is None and self.null):
             return
 
-        expected = TYPE_NAMES[self.VALUE_TYPE] + (' or null' if self.null else '')
-        raise ValueError(f'{name} must be of type {expected}')
+        expected = TYPE_NAMES[self.VALUE_TYPE] + (" or null" if self.null else "")
+        raise ValueError(f"{name} must be of type {expected}")
 
 
 @dataclasses.dataclass(frozen=True, slots=True, kw_only=True)
@@ -89,18 +89,18 @@ class StringAttrs(BaseAttrs):
     min_length: int = 0
     max_length: int = 0
     private: bool = False
-    valid_chars: str = ''
-    valid_chars_error: str = ''
+    valid_chars: str = ""
+    valid_chars_error: str = ""
     enum: list[EnumItem] = dataclasses.field(default_factory=list)
 
 
 @dataclasses.dataclass(frozen=True, slots=True, kw_only=True)
 class TextAttrs(StringAttrs):
-    language: Literal['yaml', 'json', 'toml', 'text'] = 'text'
+    language: Literal["yaml", "json", "toml", "text"] = "text"
 
     def __post_init__(self):
         if self.max_length not in (0, TEXT_MAX_LENGTH):
-            raise ValueError(f'max_length of a text must be {TEXT_MAX_LENGTH}')
+            raise ValueError(f"max_length of a text must be {TEXT_MAX_LENGTH}")
         BaseAttrs.__post_init__(self)
 
 

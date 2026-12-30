@@ -8,15 +8,15 @@ from apps_validation.utils import check_version, safe_yaml_load
 
 from .names import DEPRECATED_APPS_FILENAME, TO_KEEP_VERSIONS
 
-DEV_DIRECTORY_RELATIVE_PATH = 'ix-dev'
-OPTIONAL_METADATA_FILES = ['upgrade_info.json', 'upgrade_strategy', DEPRECATED_APPS_FILENAME, TO_KEEP_VERSIONS]
-REQUIRED_METADATA_FILES = ['item.yaml']
+DEV_DIRECTORY_RELATIVE_PATH = "ix-dev"
+OPTIONAL_METADATA_FILES = ["upgrade_info.json", "upgrade_strategy", DEPRECATED_APPS_FILENAME, TO_KEEP_VERSIONS]
+REQUIRED_METADATA_FILES = ["item.yaml"]
 
 
 def get_app_version(app_path: str) -> str:
     # This assumes that file exists and version is specified and is good
-    with open(os.path.join(app_path, 'app.yaml')) as f:
-        result: str = safe_yaml_load(f)['version']
+    with open(os.path.join(app_path, "app.yaml")) as f:
+        result: str = safe_yaml_load(f)["version"]
         return result
 
 
