@@ -137,8 +137,15 @@ def app_version(**changes):
         ({'1.0.4': app_version()}, None),
         # Only CI parses this file, TrueNAS reads it without validating
         ({'1.0.4': app_version(new_field=1)}, 'storj.1.0.4.new_field: is not a known field'),
-        # Files published when chart_metadata was a full copy of app_metadata
-        ({'1.0.4': app_version(chart_metadata=app_version()['app_metadata'])}, None),
+        # chart_metadata used to hold a full copy of app_metadata
+        (
+            {'1.0.4': app_version(chart_metadata=app_version()['app_metadata'])},
+            'storj.1.0.4.chart_metadata.name: is not a known field',
+        ),
+        (
+            {'1.0.4': app_version(chart_metadata={'annotations': {'min_scale_version': 24}})},
+            'storj.1.0.4.chart_metadata.annotations.min_scale_version: must be of type string',
+        ),
         (
             {'1.0.4': app_version(healthy='yes')},
             'storj.1.0.4.healthy: must be of type boolean',
