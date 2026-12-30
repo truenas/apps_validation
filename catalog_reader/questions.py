@@ -23,7 +23,7 @@ def normalize_questions(version_data: dict, context: dict) -> None:
 
 def normalize_question(question: dict, version_data: dict, context: dict) -> None:
     schema = question['schema']
-    for attr in itertools.chain(*[schema.get(k, []) for k in ('attrs', 'items', 'subquestions')]):
+    for attr in itertools.chain(*[schema.get(k, []) for k in ('attrs', 'items')]):
         normalize_question(attr, version_data, context)
 
     if '$ref' not in schema:

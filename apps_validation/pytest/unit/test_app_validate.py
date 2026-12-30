@@ -214,23 +214,6 @@ def test_validate_train_path(train_path, should_work):
     ),
     (
         '''
-        groups:
-          - name: "Machinaris Configuration"
-            description: "Configure timezone for machinaris"
-
-        questions:
-          - variable: timezone
-            label: "Configure timezone"
-            group: "Machinaris Configuration"
-            description: "Configure timezone for machinaris"
-            subquestions:
-              - variable: sub_question
-              - variable: sub_question
-        ''',
-        False
-    ),
-    (
-        '''
         enableIXPortals: true
         iXPortalsGroupName: 'Machinaris Configuration'
         groups:
