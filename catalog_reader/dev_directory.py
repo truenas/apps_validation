@@ -1,22 +1,16 @@
 import os
+from typing import Annotated
 
-from jsonschema import validate as json_schema_validate
 from semantic_version import Version
 
-from apps_validation.utils import safe_yaml_load
+from apps_validation.parse import parse
+from apps_validation.utils import check_version, safe_yaml_load
 from .names import DEPRECATED_APPS_FILENAME, TO_KEEP_VERSIONS
 
 
 DEV_DIRECTORY_RELATIVE_PATH = 'ix-dev'
 OPTIONAL_METADATA_FILES = ['upgrade_info.json', 'upgrade_strategy', DEPRECATED_APPS_FILENAME, TO_KEEP_VERSIONS]
 REQUIRED_METADATA_FILES = ['item.yaml']
-REQUIRED_VERSIONS_JSON_SCHEMA = {
-    'type': 'array',
-    'items': {
-        'type': 'string',
-        'pattern': '[0-9]+.[0-9]+.[0-9]+'
-    }
-}
 
 
 def get_app_version(app_path: str) -> str:
@@ -47,6 +41,6 @@ def get_to_keep_versions(app_dir_path: str) -> list:
         return []
 
     with open(required_version_path, 'r') as f:
-        data: list = safe_yaml_load(f)
-        json_schema_validate(data, REQUIRED_VERSIONS_JSON_SCHEMA)
-    return data
+        data = safe_yaml_load(f)
+    # Raises ParseError if it is not a list of versions
+    return parse(list[Annotated[str, check_version]], data)
