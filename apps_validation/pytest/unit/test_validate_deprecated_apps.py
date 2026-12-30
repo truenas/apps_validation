@@ -43,6 +43,10 @@ DEPRECATION = """
             "0.removal_date: must be a date (YYYY-MM-DD)",
         ),
         (
+            DEPRECATION.replace('"2026-03-22"', '"2026-3-22"'),
+            "0.removal_date: must be a date (YYYY-MM-DD)",
+        ),
+        (
             """
             - scope: partial
               deprecated_date: "2025-12-22"
