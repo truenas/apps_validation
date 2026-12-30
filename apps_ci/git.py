@@ -8,6 +8,7 @@ from catalog_reader.dev_directory import (
     OPTIONAL_METADATA_FILES,
     get_ci_development_directory,
 )
+from catalog_reader.names import NATIVE_APP_LIBRARY_DIR
 from catalog_reader.train_utils import is_train_valid
 
 
@@ -51,7 +52,15 @@ def check_no_committed_library_copies(catalog_path: str) -> None:
     a committed copy would go stale and hide what the app actually renders with
     """
     cp = subprocess.run(
-        ["git", "-C", catalog_path, "ls-files", "--", f"{DEV_DIRECTORY_RELATIVE_PATH}/*/*/templates/library/*"],
+        [
+            "git",
+            "-C",
+            catalog_path,
+            "ls-files",
+            "--",
+            f"{DEV_DIRECTORY_RELATIVE_PATH}/*/*/templates/library/*",
+            f"{DEV_DIRECTORY_RELATIVE_PATH}/*/*/templates/{NATIVE_APP_LIBRARY_DIR}/*",
+        ],
         capture_output=True,
         check=True,
     )
