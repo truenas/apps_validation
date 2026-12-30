@@ -9,7 +9,6 @@ from apps_exceptions import CatalogDoesNotExist, ValidationErrors
 from catalog_reader.train_utils import get_train_path
 
 from .json_schema_utils import CATALOG_JSON_SCHEMA
-from .validate_app_rename_migrations import validate_migrations
 from .validate_app import validate_catalog_item
 from .validate_library import validate_base_libraries
 from .validate_recommended_apps import validate_recommended_apps_file
@@ -44,14 +43,10 @@ def validate_catalog(catalog_path: str):
 
     validate_base_libraries(catalog_path, verrors)
 
-    for method, params in (
-        (validate_recommended_apps_file, (catalog_path,)),
-        (validate_migrations, (os.path.join(catalog_path, 'migrations'),)),
-    ):
-        try:
-            method(*params)
-        except ValidationErrors as e:
-            verrors.extend(e)
+    try:
+        validate_recommended_apps_file(catalog_path)
+    except ValidationErrors as e:
+        verrors.extend(e)
 
     trains_dir = get_train_path(catalog_path)
     if not os.path.exists(trains_dir):
