@@ -62,12 +62,6 @@ class Annotations:
 
 
 @dataclasses.dataclass(frozen=True, slots=True, kw_only=True)
-class ChartMetadata:
-    # TrueNAS 24.10 reads min/max_scale_version from here, later releases read app_metadata
-    annotations: Annotations = dataclasses.field(default_factory=Annotations)
-
-
-@dataclasses.dataclass(frozen=True, slots=True, kw_only=True)
 class AppMetadata:
     # `version` is checked against the version directory and `lib_version` against the library directory
     name: str
@@ -128,7 +122,10 @@ class AppVersion:
     schema: VersionSchema
     readme: str | None
     changelog: str | None
-    chart_metadata: ChartMetadata | None = None
+    # A copy of app_metadata, which released TrueNAS versions require.
+    # Files published on 2026-12-30 hold only the annotations, and the catalog update checks them before it
+    # regenerates them.
+    chart_metadata: dict[str, Any] | None = None
 
 
 # Version -> its details
