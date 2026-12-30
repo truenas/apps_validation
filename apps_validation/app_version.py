@@ -122,8 +122,9 @@ class AppVersion:
     schema: VersionSchema
     readme: str | None
     changelog: str | None
-    # Released TrueNAS versions validate app_versions.json and require a copy of app_metadata here, 24.10 reads
-    # min/max_scale_version from it (truenas/apps#7228)
+    # TrueNAS 25.10, 26 and 27 validate app_versions.json and require the fields of app_metadata here.
+    # 24.10 and 25.04 accept anything here, but 24.10 reads min/max_scale_version from it.
+    # 28 doesn't validate the file. See truenas/apps#7228.
     chart_metadata: AppMetadata
 
 
