@@ -104,28 +104,12 @@ def test_validate_train_path(train_path, should_work):
         ''',
         False
     ),
-    (
-        '''
-        groups:
-          - name: "Machinaris Configuration"
-            description: "Configure timezone for machinaris"
-
-        questions:
-          - variable: timezone
-            label: "Configure timezone"
-            group: "Machinaris Configuration"
-            description: "Configure timezone for machinaris"
-            subquestions:
-              - variable: sub_question
-              - variable: sub_question
-        ''',
-        False
-    ),
 ])
 def test_validate_question_yaml(mocker, test_yaml, should_work):
     mock_file = mocker.mock_open(read_data=test_yaml)
     mocker.patch('builtins.open', mock_file)
     mocker.patch('apps_validation.validate_questions.validate_question', return_value=None)
+    mocker.patch('apps_validation.validate_questions.validate_show_if', return_value=None)
 
     if should_work:
         assert validate_questions_yaml(test_yaml, 'test_schema') is None
