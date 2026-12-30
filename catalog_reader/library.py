@@ -1,21 +1,17 @@
 import contextlib
 import os
 import pathlib
-import re
 import shutil
 import yaml
 
 from apps_exceptions import CatalogDoesNotExist, ValidationErrors
-from apps_validation.utils import safe_yaml_load
+from apps_validation.utils import check_version, safe_yaml_load
 from .dev_directory import get_ci_development_directory
 from .hash_utils import EXCLUDED_NAMES, get_hash_of_directory
 from .names import (
     APP_LIBRARY_SOURCE_DIR, get_app_library_dir_name_from_version, get_base_library_dir_name_from_version,
     get_library_path, get_library_hashes_path,
 )
-
-
-RE_VERSION = re.compile(r'^\d+.\d+\.\d+$')
 
 
 def get_library_hashes(library_path: str) -> dict:
@@ -34,7 +30,11 @@ def get_hashes_of_base_lib_versions(catalog_path: str) -> dict:
     library_dir = pathlib.Path(library_path)
     hashes = {}
     for lib_entry in library_dir.iterdir():
-        if not lib_entry.is_dir() or not RE_VERSION.match(lib_entry.name):
+        if not lib_entry.is_dir():
+            continue
+        try:
+            check_version(lib_entry.name)
+        except ValueError:
             continue
 
         hashes[lib_entry.name] = get_hash_of_directory(os.path.join(library_path, lib_entry.name))
