@@ -15,7 +15,6 @@ dependencies = [
     "markdown",
     "packaging",
     "pyyaml",
-    "semantic_version",
 ]
 
 [project.scripts]
@@ -54,7 +53,6 @@ show_error_codes = true
 
 [[tool.mypy.overrides]]
 module = [
-    "semantic_version.*",
     "middlewared.*",
 ]
 ignore_missing_imports = true

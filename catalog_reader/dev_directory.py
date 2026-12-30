@@ -1,7 +1,7 @@
 import os
 from typing import Annotated
 
-from semantic_version import Version
+from packaging.version import Version
 
 from apps_validation.parse import parse
 from apps_validation.utils import check_version, safe_yaml_load

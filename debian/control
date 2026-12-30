@@ -12,7 +12,6 @@ Build-Depends: debhelper-compat (= 12),
                python3-markdown,
                python3-packaging,
                python3-truenas-pyos,
-               python3-semantic-version,
                python3-yaml,
                python3-setuptools
 Standards-Version: 4.4.1
@@ -21,8 +20,7 @@ Testsuite: autopkgtest-pkg-python
 
 Package: python3-apps-validation
 Architecture: any
-Depends: python3-semantic-version,
-         python3-jsonschema,
+Depends: python3-jsonschema,
          python3-git,
          python3-jinja2,
          python3-markdown,
