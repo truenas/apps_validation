@@ -5,7 +5,7 @@ import pytest
 from apps_ci.scripts.catalog_update import get_apps_to_publish
 
 
-@pytest.mark.parametrize('isdir,', [
+@pytest.mark.parametrize('isdir', [
     [True, True, True],
     [True, False, False],
     [False, False, False]

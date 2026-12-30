@@ -9,7 +9,7 @@ jobs:
       image: ghcr.io/truenas/middleware:master
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Install dependencies
         run: pip install --break-system-packages --ignore-installed .
       - name: Run mypy
