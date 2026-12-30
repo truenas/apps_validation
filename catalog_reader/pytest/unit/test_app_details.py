@@ -1,7 +1,8 @@
 import pytest
+import yaml
 
 from apps_exceptions import ValidationErrors
-from catalog_reader.app import get_app_details, get_app_details_impl
+from catalog_reader.app import get_app_details, get_app_details_impl, get_app_version_details
 
 QUESTION_CONTEXT = {
     "nic_choices": [],
@@ -182,3 +183,19 @@ def test_get_item_details_impl_unhealthy_version(mocker):
         "charts.chia.1.3.37.templates: Failed to render\n"
         "charts.chia.1.3.37.app_metadata: Missing"
     )
+
+
+def test_get_app_version_details_chart_metadata(tmp_path):
+    # Released TrueNAS versions validate app_versions.json and require a full copy of app_metadata in
+    # chart_metadata (truenas/apps#7228)
+    app_metadata = {
+        "name": "chia",
+        "train": "stable",
+        "version": "1.3.37",
+        "app_version": "1.0.0",
+        "annotations": {"min_scale_version": "24.10.2.2"},
+    }
+    (tmp_path / "app.yaml").write_text(yaml.safe_dump(app_metadata))
+    details = get_app_version_details(str(tmp_path), QUESTION_CONTEXT, {"normalize_questions": False})
+    assert details["app_metadata"] == app_metadata
+    assert details["chart_metadata"] == app_metadata

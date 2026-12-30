@@ -209,8 +209,8 @@ def get_app_version_details(version_path: str, questions_context: dict | None, o
             {
                 "human_version": get_human_version(app_metadata["app_version"], app_metadata["version"]),
                 "version": app_metadata["version"],
-                # TrueNAS 24.10 reads min/max_scale_version from here, later releases read app_metadata
-                "chart_metadata": {"annotations": app_metadata.get("annotations", {})},
+                # Released TrueNAS versions validate app_versions.json and require a full copy of app_metadata here
+                "chart_metadata": app_metadata,
             }
         )
 
