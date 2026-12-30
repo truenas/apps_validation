@@ -128,12 +128,7 @@ class AppVersion:
     schema: VersionSchema
     readme: str | None
     changelog: str | None
-    # TrueNAS 24.10 reads min/max_scale_version from here, later releases read app_metadata.
-    # Published files hold a full copy of app_metadata until the catalog is regenerated, and the catalog
-    # update checks them before it regenerates them.
-    # FIXME: Replace this line after the first apps regeneration
-    # chart_metadata: ChartMetadata | None = None
-    chart_metadata: dict[str, Any] | None = None
+    chart_metadata: ChartMetadata | None = None
 
 
 # Version -> its details
