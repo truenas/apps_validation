@@ -3,15 +3,13 @@ import pathlib
 import yaml
 
 from collections import defaultdict
-from jsonschema import validate as json_schema_validate, ValidationError as JsonValidationError
 
 from apps_exceptions import ValidationErrors
 from catalog_reader.dev_directory import get_ci_development_directory
-from catalog_reader.library import get_library_hashes, get_hashes_of_base_lib_versions, RE_VERSION
+from catalog_reader.library import get_library_hashes, get_hashes_of_base_lib_versions
 from catalog_reader.names import get_library_path, get_library_hashes_path
 
-from .json_schema_utils import BASE_LIBRARIES_JSON_SCHEMA
-from .utils import safe_yaml_load
+from .utils import check_version, safe_yaml_load
 
 
 def validate_used_library_versions(catalog_path: str, verrors: ValidationErrors) -> None:
@@ -34,6 +32,24 @@ def validate_used_library_versions(catalog_path: str, verrors: ValidationErrors)
         verrors.add(f'library.{lib_version}', f'Library version is used by {", ".join(apps)} but does not exist')
 
 
+def validate_library_hashes(hashes, verrors: ValidationErrors) -> None:
+    # A malformed file never matches the generated hashes, this only points at the malformed entries
+    if not isinstance(hashes, dict):
+        verrors.add('library.hashes', 'Must be a mapping of library versions to their hashes')
+        return
+
+    for version, version_hash in hashes.items():
+        try:
+            # YAML reads an unquoted 2.3 as a number, which is not a version either
+            check_version(str(version))
+        except ValueError as e:
+            verrors.add(f'library.hashes.{version}', f'{version!r} {e}')
+            continue
+
+        if not isinstance(version_hash, str):
+            verrors.add(f'library.hashes.{version}', 'Hash must be a string')
+
+
 def validate_base_libraries(catalog_path: str, verrors: ValidationErrors) -> None:
     library_path = get_library_path(catalog_path)
     library_path_obj = pathlib.Path(library_path)
@@ -42,12 +58,14 @@ def validate_base_libraries(catalog_path: str, verrors: ValidationErrors) -> Non
 
     found_libs = False
     for entry in filter(lambda e: e.is_dir(), library_path_obj.iterdir()):
-        if RE_VERSION.match(entry.name):
-            found_libs = True
-        else:
+        try:
+            check_version(entry.name)
+        except ValueError:
             verrors.add(
                 f'library.{entry.name}', 'Library version folder should conform to semantic versioning i.e 1.0.0'
             )
+        else:
+            found_libs = True
 
     if found_libs and not pathlib.Path(get_library_hashes_path(library_path)).exists():
         verrors.add('library', 'Library hashes file is missing')
@@ -57,11 +75,7 @@ def validate_base_libraries(catalog_path: str, verrors: ValidationErrors) -> Non
     verrors.check()
 
     get_local_hashes_contents = get_library_hashes(library_path)
-    try:
-        json_schema_validate(get_local_hashes_contents, BASE_LIBRARIES_JSON_SCHEMA)
-    except JsonValidationError as e:
-        verrors.add('library', f'Invalid format specified for library hashes: {e}')
-
+    validate_library_hashes(get_local_hashes_contents, verrors)
     verrors.check()
 
     try:
